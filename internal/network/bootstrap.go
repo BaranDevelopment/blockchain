@@ -1,0 +1,115 @@
+package network
+
+import (
+	"context"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/libp2p/go-libp2p"
+	"github.com/libp2p/go-libp2p/core/event"
+	"github.com/libp2p/go-libp2p/core/host"
+	"github.com/libp2p/go-libp2p/core/network"
+	"github.com/libp2p/go-libp2p/core/peer"
+	"github.com/libp2p/go-libp2p/p2p/protocol/ping"
+)
+
+const (
+	peerCheckInterval = 5 * time.Second
+	peerPingTimeout   = time.Second
+)
+
+type Bootstrap struct {
+	host host.Host
+
+	mu    sync.RWMutex
+	peers []peer.ID
+
+	cancel context.CancelFunc
+	done   chan struct{}
+}
+
+func NewBootstrap(listenAddr string) (*Bootstrap, error) {
+	h, err := libp2p.New(libp2p.ListenAddrStrings(listenAddr))
+	if err != nil {
+		return nil, err
+	}
+
+	events, err := h.EventBus().Subscribe(new(event.EvtPeerConnectednessChanged))
+	if err != nil {
+		h.Close()
+		return nil, err
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	b := &Bootstrap{host: h, cancel: cancel, done: make(chan struct{})}
+	go b.monitorPeers(ctx, events)
+	return b, nil
+}
+
+func (b *Bootstrap) LocalPeer() peer.AddrInfo {
+	return peer.AddrInfo{ID: b.host.ID(), Addrs: b.host.Addrs()}
+}
+
+func (b *Bootstrap) KnownPeers() []peer.ID {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	return slices.Clone(b.peers)
+}
+
+func (b *Bootstrap) monitorPeers(ctx context.Context, events event.Subscription) {
+	defer close(b.done)
+	defer events.Close()
+
+	ticker := time.NewTicker(peerCheckInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case value, ok := <-events.Out():
+			if !ok {
+				return
+			}
+			change := value.(event.EvtPeerConnectednessChanged)
+			if change.Connectedness == network.Connected {
+				b.rememberPeer(change.Peer)
+			}
+		case <-ticker.C:
+			b.removeUnresponsivePeers(ctx)
+		}
+	}
+}
+
+func (b *Bootstrap) rememberPeer(id peer.ID) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if !slices.Contains(b.peers, id) {
+		b.peers = append(b.peers, id)
+	}
+}
+
+func (b *Bootstrap) removeUnresponsivePeers(ctx context.Context) {
+	peers := slices.DeleteFunc(b.KnownPeers(), func(id peer.ID) bool {
+		return ctx.Err() == nil && !b.pingPeer(ctx, id)
+	})
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.peers = peers
+}
+
+func (b *Bootstrap) pingPeer(ctx context.Context, id peer.ID) bool {
+	ctx, cancel := context.WithTimeout(ctx, peerPingTimeout)
+	defer cancel()
+
+	ctx = network.WithNoDial(ctx, "bootstrap liveness check")
+	result, ok := <-ping.Ping(ctx, b.host, id)
+	return ok && result.Error == nil
+}
+
+func (b *Bootstrap) Close() error {
+	b.cancel()
+	<-b.done
+	return b.host.Close()
+}
