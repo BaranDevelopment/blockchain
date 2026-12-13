@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"context"
+	"log"
 	"math/rand/v2"
 	"slices"
 	"sync"
@@ -103,6 +104,7 @@ func (b *Bootstrap) monitorPeers(ctx context.Context, events event.Subscription)
 			change := value.(event.EvtPeerConnectednessChanged)
 			if change.Connectedness == libp2pnetwork.Connected {
 				b.rememberPeer(change.Peer)
+				log.Printf("peer connected to bootstrap: %s", change.Peer)
 			}
 		case <-ticker.C:
 			b.removeUnresponsivePeers(ctx)
