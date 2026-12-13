@@ -15,7 +15,9 @@ import (
 
 type p2pNetwork interface {
 	LocalPeer() peer.AddrInfo
-	Bootstrap(ctx context.Context, address string) error
+	Bootstrap(ctx context.Context, address string) (peer.ID, error)
+	RequestPeers(ctx context.Context, bootstrapID peer.ID) ([]peer.AddrInfo, error)
+	ConnectToPeers(ctx context.Context, peers []peer.AddrInfo) error
 	Close() error
 }
 
@@ -55,10 +57,21 @@ func run(ctx context.Context, listenAddr, bootstrapAddr string) error {
 	}
 
 	if bootstrapAddr != "" {
-		if err := a.p2p.Bootstrap(ctx, bootstrapAddr); err != nil {
+		bootstrapID, err := a.p2p.Bootstrap(ctx, bootstrapAddr)
+		if err != nil {
 			return err
 		}
 		log.Printf("connected to bootstrap peer %s", bootstrapAddr)
+
+		peers, err := a.p2p.RequestPeers(ctx, bootstrapID)
+		if err != nil {
+			return err
+		}
+		if err := a.p2p.ConnectToPeers(ctx, peers); err != nil {
+			log.Printf("connect to discovered peers: %v", err)
+		} else if len(peers) > 0 {
+			log.Printf("connected to %d discovered peer(s)", len(peers))
+		}
 	}
 
 	<-ctx.Done()
