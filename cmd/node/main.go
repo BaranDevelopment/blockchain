@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"blockchain/internal/network"
+	"blockchain/internal/network/client"
 
 	"github.com/libp2p/go-libp2p/core/peer"
 )
@@ -37,7 +37,7 @@ func main() {
 }
 
 func run(ctx context.Context, listenAddr, bootstrapAddr string) error {
-	p2p, err := network.NewP2P(listenAddr)
+	p2p, err := client.NewP2P(listenAddr)
 	if err != nil {
 		return err
 	}

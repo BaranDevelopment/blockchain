@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"blockchain/internal/network"
+	"blockchain/internal/network/bootstrap"
 
 	"github.com/libp2p/go-libp2p/core/peer"
 )
@@ -25,7 +25,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	node, err := network.NewBootstrap(*listenAddr)
+	node, err := bootstrap.NewBootstrap(*listenAddr)
 	if err != nil {
 		log.Fatal(err)
 	}
