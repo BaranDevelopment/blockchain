@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestRequestPeers проверяет запрос по libp2p: сначала список пуст, затем
-// клиент получает ID и адрес второго участника без подключения к нему.
-func TestRequestPeers(t *testing.T) {
+// TestRequestAndConnectToPeers проверяет, что клиент получает адрес
+// второго участника от Bootstrap и затем подключается к нему напрямую.
+func TestRequestAndConnectToPeers(t *testing.T) {
 	bootstrap := newTestBootstrap(t)
 	client := newTestClient(t)
 	connectToBootstrap(t, client, bootstrap)
@@ -18,6 +18,7 @@ func TestRequestPeers(t *testing.T) {
 	peers, err := client.RequestPeers(t.Context(), bootstrapID)
 	require.NoError(t, err)
 	require.Empty(t, peers)
+	require.NoError(t, client.ConnectToPeers(t.Context(), peers))
 
 	other := newTestClient(t)
 	connectToBootstrap(t, other, bootstrap)
@@ -33,4 +34,7 @@ func TestRequestPeers(t *testing.T) {
 	require.Equal(t, otherID, peers[0].ID)
 	require.NotEmpty(t, peers[0].Addrs)
 	require.Empty(t, client.host.Network().ConnsToPeer(otherID))
+
+	require.NoError(t, client.ConnectToPeers(t.Context(), peers))
+	require.NotEmpty(t, client.host.Network().ConnsToPeer(otherID))
 }

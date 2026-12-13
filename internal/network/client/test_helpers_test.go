@@ -41,7 +41,9 @@ func connectToBootstrap(t *testing.T, client *P2P, server *bootstrap.Bootstrap) 
 
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
-	require.NoError(t, client.Bootstrap(ctx, address), "connect to bootstrap node")
+	id, err := client.Bootstrap(ctx, address)
+	require.NoError(t, err, "connect to bootstrap node")
+	require.Equal(t, info.ID, id)
 }
 
 // requireConnectedToBootstrap проверяет соединение в libp2p по Peer ID Bootstrap.
