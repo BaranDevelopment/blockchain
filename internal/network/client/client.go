@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/libp2p/go-libp2p"
@@ -55,7 +56,9 @@ func (p *P2P) ConnectToPeers(ctx context.Context, peers []peer.AddrInfo) error {
 		cancel()
 		if err != nil {
 			connectErr = errors.Join(connectErr, fmt.Errorf("connect to peer %s: %w", info.ID, err))
+			continue
 		}
+		log.Printf("connected to discovered peer: %s", info.ID)
 	}
 	return connectErr
 }
