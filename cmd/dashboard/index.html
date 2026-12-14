@@ -48,6 +48,15 @@ summary{list-style:none;position:relative}summary:before{content:"";position:abs
 details:first-child summary:before{background:#326ce5;border-color:#326ce5}
 summary .row{flex-wrap:wrap;gap:5px}summary p{font-size:14px;margin-top:4px}details code{display:block;margin-top:6px;color:#596b8a}
 #status{font-size:14px;color:#137255}#status.warn{color:#a05d09}
+#addPlayer{padding:7px 12px;color:#2056bc;background:#eff5ff;font-size:14px;font-weight:600;border-color:#cddffc}
+#addPlayer:hover{background:#e0ebff}
+dialog{width:min(410px,94%);padding:0;border:0;border-radius:14px;color:inherit}
+dialog::backdrop{background:#0b1c36a6}
+#cancel{background:none;color:#546476;padding:2px 6px;font-size:21px}
+#joinError{color:#ae3d32;overflow-wrap:anywhere}
+#joined{font-size:14px;color:#147055;margin-top:12px}
+#joined:empty,#joinError:empty{display:none}
+.who b{overflow-wrap:anywhere}
 @media(max-width:850px){.topology,.layout{grid-template-columns:1fr}.layout>div{display:contents}#transfer{grid-row:2}}
 @media(max-width:550px){main,header>div{padding:0 12px}.grid{gap:9px}section,form{padding:14px}.nodes button{font-size:13px}.nodes button small{font-size:11px}.topology aside{padding:16px}h1{font-size:18px}header small{font-size:11px}.row{flex-wrap:wrap;gap:6px}.items{order:3;flex-basis:100%}}
 </style>
@@ -69,7 +78,11 @@ summary .row{flex-wrap:wrap;gap:5px}summary p{font-size:14px;margin-top:4px}deta
   </div>
   <div class="grid layout">
     <div class="grid">
-      <section><div class="row"><h2>Игроки</h2><small id="source"></small></div><div id="players"></div></section>
+      <section>
+        <div class="row"><div class="row"><h2>Игроки</h2><small id="source"></small></div><button id="addPlayer" disabled>+ Добавить игрока</button></div>
+        <p id="joined" role="status"></p>
+        <div id="players"></div>
+      </section>
       <section><div class="row"><h2>Последние блоки</h2><small id="pending"></small></div><div id="blocks"></div></section>
     </div>
     <form id="transfer">
@@ -83,12 +96,22 @@ summary .row{flex-wrap:wrap;gap:5px}summary p{font-size:14px;margin-top:4px}deta
     </form>
   </div>
 </main>
+<dialog id="dialog" aria-labelledby="joinTitle">
+  <form id="join">
+    <div class="row"><h2 id="joinTitle">Новый игрок</h2><button id="cancel" type="button" aria-label="Закрыть">×</button></div>
+    <label>Имя игрока<input id="nickname" autocomplete="off" required maxlength="20" placeholder="Например, Саша" autofocus></label>
+    <p class="muted">Создадим локальный кошелёк и отправим заявку на стартовый набор: <b>100 монет и Starter Sword</b>.</p>
+    <p id="joinError" role="alert"></p>
+    <button id="create">Создать игрока</button>
+  </form>
+</dialog>
 <script>
 const $ = id => document.getElementById(id)
 const short = hash => hash.length<=14?hash:hash.slice(0,8)+'…'+hash.slice(-5)
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const nameOf = address => names[address] || short(address)
 let names={}, selected=0, snapshots=[], sending=false, waiting='', previous=''
+let joining=''
 const ids=[1,2,3,4]
 const tip = s => s.Blocks[0]
 const points=[[18,20],[82,20],[18,80],[82,80]]
@@ -169,6 +192,7 @@ function render(){
   drawNetwork(same)
   const s=snapshots[selected]
   $('submit').disabled=!s||sending
+  $('addPlayer').disabled=!s||$('create').disabled
   $('source').textContent=`Нода ${selected+1}`
   $('pending').textContent=s?`В очереди: ${s.Pending}`:''
   if(!s){
@@ -182,10 +206,14 @@ function render(){
     showMessage('Перевод подтверждён · '+short(waiting))
     waiting=''
   }
+  if(joining && s.Players.some(p=>p.Address===joining)){
+    $('joined').textContent=names[joining]+' в игре. Стартовый набор выдан.'
+    joining=''
+  }
   const key=selected+tip(s).Hash
   if(key===previous)return
   previous=key
-  $('players').innerHTML=s.Players.map(p=>`<article class="row">
+  $('players').innerHTML=s.Players.map(p=>`<article class="row" title="${esc(p.Address)}">
     <div class="who"><span class="avatar">${esc(nameOf(p.Address)[0])}</span><div><b>${esc(nameOf(p.Address))}</b>
     <small title="${esc(p.Address)}">${esc(short(p.Address))}</small></div></div>
     <div class="items">${p.Items.map(i=>`<span class="item" title="${esc(i.ID)}">${esc(i.Name)}</span>`).join('')||'<small>Нет предметов</small>'}</div>
@@ -217,9 +245,39 @@ async function refresh(){
     }catch{}
     return null
   }))
+  if(snapshots.some(s=>s?.Players.some(p=>!names[p.Address]))){
+    try{
+      const current=await (await fetch('/names')).json()
+      if(Object.keys(current).some(a=>!names[a])){Object.assign(names,current);previous=''}
+    }catch{}
+  }
   $('clock').textContent='Обновлено в '+new Date().toLocaleTimeString('ru')
   render()
   setTimeout(refresh,1200)
+}
+$('addPlayer').onclick=()=>{
+  $('joinError').textContent=''
+  $('dialog').showModal()
+}
+$('cancel').onclick=()=>$('dialog').close()
+$('join').onsubmit=async e=>{
+  e.preventDefault()
+  $('create').disabled=true
+  $('joinError').textContent=''
+  try{
+    const r=await fetch(`/nodes/${selected+1}/players`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({Name:$('nickname').value.trim()})})
+    if(!r.ok)throw Error(await r.text())
+    const player=await r.json()
+    names[player.Address]=player.Name
+    joining=player.Address
+    previous=''
+    $('joined').textContent=player.Name+' · ожидаем подтверждение выдачи…'
+    $('dialog').close()
+    $('join').reset()
+  }catch(err){$('joinError').textContent=err.message}
+  $('create').disabled=false
+  render()
 }
 $('transfer').onsubmit=async e=>{
   e.preventDefault()
