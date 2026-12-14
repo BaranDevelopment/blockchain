@@ -8,7 +8,7 @@ RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
 COPY pkg ./pkg
-RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /out/ ./cmd/bootstrap ./cmd/node
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /out/ ./cmd/bootstrap ./cmd/node ./cmd/cli
 
 FROM debian:bookworm-slim
 
