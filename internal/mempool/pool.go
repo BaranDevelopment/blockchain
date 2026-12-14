@@ -2,50 +2,48 @@ package mempool
 
 import (
 	"blockchain/internal/core"
-	"sync"
+	"errors"
 )
 
+// Доступ под блокировкой ноды. При нулевой комиссии сохраняем порядок
+// поступления, чтобы не переставить зависимые переводы.
 type Mempool struct {
-	mu  sync.RWMutex
-	txs map[string]*core.Transaction
+	txs     []*core.Transaction
+	pending *core.State
 }
 
-func NewMempool() *Mempool {
-	return &Mempool{txs: make(map[string]*core.Transaction)}
+func NewMempool(s *core.State) *Mempool {
+	return &Mempool{pending: s.Clone()}
 }
 
-func (m *Mempool) Add(tx *core.Transaction) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.txs[tx.ID] = tx
+func (m *Mempool) Add(tx *core.Transaction) error {
+	if len(m.txs) >= 1000 {
+		return errors.New("mempool full")
+	}
+	if err := m.pending.ApplyTransaction(tx); err != nil {
+		return err
+	}
+	m.txs = append(m.txs, tx.Clone())
+	return nil
 }
 
-func (m *Mempool) Remove(ids []string) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	for _, id := range ids {
-		delete(m.txs, id)
+func (m *Mempool) SelectForBlock() []*core.Transaction {
+	txs := make([]*core.Transaction, min(len(m.txs), core.MaxTransactions))
+	for i := range txs {
+		txs[i] = m.txs[i].Clone()
 	}
+	return txs
 }
 
-// Выбор транзакций с наибольшей комиссией (упрощённо)
-func (m *Mempool) SelectForBlock(maxCount int) []*core.Transaction {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	all := make([]*core.Transaction, 0, len(m.txs))
-	for _, tx := range m.txs {
-		all = append(all, tx)
+func (m *Mempool) Recheck(s *core.State, detached []*core.Transaction) {
+	old := m.txs
+	m.txs = nil
+	m.pending = s.Clone()
+	// Уже подтверждённые или конфликтующие операции не пройдут проверку.
+	for _, tx := range detached {
+		_ = m.Add(tx)
 	}
-	// сортировка по комиссии убыванию
-	for i := 0; i < len(all); i++ {
-		for j := i + 1; j < len(all); j++ {
-			if all[j].Fee > all[i].Fee {
-				all[i], all[j] = all[j], all[i]
-			}
-		}
+	for _, tx := range old {
+		_ = m.Add(tx)
 	}
-	if len(all) > maxCount {
-		all = all[:maxCount]
-	}
-	return all
 }
