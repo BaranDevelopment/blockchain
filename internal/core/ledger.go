@@ -21,7 +21,17 @@ func NewLedger() *Ledger {
 }
 
 func (l *Ledger) LastBlock() *Block { return l.tip.Clone() }
-func (l *Ledger) State() *State     { return l.state.Clone() }
+func (l *Ledger) At(height uint64) *Block {
+	if height > l.tip.Header.Height {
+		return nil
+	}
+	b := l.tip
+	for b.Header.Height > height {
+		b = l.blocks[b.Header.PrevHash]
+	}
+	return b.Clone()
+}
+func (l *Ledger) State() *State { return l.state.Clone() }
 
 func (l *Ledger) Append(b *Block) error {
 	_, err := l.Accept(b, nil)

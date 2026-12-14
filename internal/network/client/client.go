@@ -15,7 +15,8 @@ import (
 const peerConnectTimeout = 5 * time.Second
 
 type P2P struct {
-	host host.Host
+	host    host.Host
+	syncNow chan struct{}
 }
 
 func NewP2P(listenAddr string) (*P2P, error) {
@@ -23,7 +24,7 @@ func NewP2P(listenAddr string) (*P2P, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &P2P{host: h}, nil
+	return &P2P{host: h, syncNow: make(chan struct{}, 1)}, nil
 }
 
 func (p *P2P) LocalPeer() peer.AddrInfo {
@@ -47,6 +48,9 @@ func (p *P2P) Bootstrap(ctx context.Context, address string) (peer.ID, error) {
 func (p *P2P) ConnectToPeers(ctx context.Context, peers []peer.AddrInfo) error {
 	var connectErr error
 	for _, info := range peers {
+		if len(p.host.Network().ConnsToPeer(info.ID)) != 0 {
+			continue
+		}
 		if err := ctx.Err(); err != nil {
 			return errors.Join(connectErr, err)
 		}

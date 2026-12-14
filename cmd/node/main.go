@@ -10,21 +10,7 @@ import (
 
 	"blockchain/internal/network/client"
 	"blockchain/internal/node"
-
-	"github.com/libp2p/go-libp2p/core/peer"
 )
-
-type p2pNetwork interface {
-	LocalPeer() peer.AddrInfo
-	Bootstrap(ctx context.Context, address string) (peer.ID, error)
-	RequestPeers(ctx context.Context, bootstrapID peer.ID) ([]peer.AddrInfo, error)
-	ConnectToPeers(ctx context.Context, peers []peer.AddrInfo) error
-	Close() error
-}
-
-type app struct {
-	p2p p2pNetwork
-}
 
 func main() {
 	listenAddr := flag.String("listen", "/ip4/127.0.0.1/tcp/9000", "local listen multiaddress")
@@ -51,9 +37,8 @@ func run(ctx context.Context, listenAddr, bootstrapAddr, path string) error {
 		return err
 	}
 
-	a := app{p2p: p2p}
 	defer func() {
-		if err := a.p2p.Close(); err != nil {
+		if err := p2p.Close(); err != nil {
 			log.Printf("close P2P: %v", err)
 		}
 	}()
@@ -64,28 +49,16 @@ func run(ctx context.Context, listenAddr, bootstrapAddr, path string) error {
 	if err != nil {
 		return err
 	}
-	local := a.p2p.LocalPeer()
+	local := p2p.LocalPeer()
 	if len(local.Addrs) > 0 {
 		log.Printf("P2P listening on %s/p2p/%s", local.Addrs[0], local.ID)
 	}
 
 	if bootstrapAddr != "" {
-		bootstrapID, err := a.p2p.Bootstrap(ctx, bootstrapAddr)
-		if err != nil {
-			return err
-		}
-		log.Printf("connected to bootstrap peer %s", bootstrapAddr)
-
-		peers, err := a.p2p.RequestPeers(ctx, bootstrapID)
-		if err != nil {
-			return err
-		}
-		if err := a.p2p.ConnectToPeers(ctx, peers); err != nil {
-			log.Printf("connect to discovered peers: %v", err)
-		} else if len(peers) > 0 {
-			log.Printf("connected to %d discovered peer(s)", len(peers))
+		if err := p2p.Discover(ctx, bootstrapAddr); err != nil {
+			log.Printf("discovery: %v", err)
 		}
 	}
-
+	p2p.StartSync(ctx, n, bootstrapAddr)
 	return n.Run(ctx, gossip.Block)
 }
