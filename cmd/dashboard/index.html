@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Игровая сеть · Обзор</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#192437;font:15px/1.45 system-ui,sans-serif}
+main,header>div{max-width:1160px;margin:auto;padding:0 24px}
+header{background:#152238;color:white;margin-bottom:26px}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:74px}
+h1,h2,p{margin:0}h1{font-size:21px;display:flex;gap:12px;align-items:center}h2{font-size:18px}
+small,label,.muted{color:#657288;font-size:13px}header small{color:#b7c8e0}
+code{font:13px monospace;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit;border:1px solid #d5dce7;background:white;border-radius:9px;padding:10px;min-width:0}
+button,select,summary{cursor:pointer}button:disabled{cursor:default;opacity:.6}
+.grid{display:grid;gap:14px}.nodes{grid-template-columns:repeat(4,1fr);margin:12px 0 24px}
+.nodes button{text-align:left;padding:15px 18px;display:grid;gap:7px;min-width:0}
+.nodes button:hover{border-color:#5487e9}.nodes [aria-pressed=true]{background:#edf4ff;border-color:#326ce5;box-shadow:0 0 0 1px #326ce5}
+.nodes code{color:#50637e}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#15a37b;margin-right:8px}
+.off .dot{background:#a2aab8}.warn .dot{background:#ee9723}
+.layout{grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);align-items:start;padding-bottom:30px}
+section,form{background:white;border:1px solid #e0e5ee;border-radius:14px;padding:20px;min-width:0}
+article{border-top:1px solid #e7ebf2;margin-top:14px;padding-top:14px}
+.avatar{display:grid;place-items:center;width:37px;height:37px;background:#e6eeff;color:#315cc2;border-radius:11px;font-weight:700}
+article:nth-child(3n) .avatar{background:#ffefd7;color:#9e5d0c}article:nth-child(3n+1) .avatar{background:#e2f6ec;color:#11815a}
+.who{display:flex;gap:11px;align-items:center;min-width:124px}.who small{display:block;font:12px monospace;margin-top:3px}
+.coins{font-weight:650;white-space:nowrap}.coins:before{content:"";display:inline-block;width:11px;height:11px;border:3px solid #efb332;background:#ffdd73;border-radius:50%;vertical-align:-2px;margin-right:7px}
+.items{display:flex;gap:5px;flex:1;flex-wrap:wrap}.item{font-size:12px;background:#f1f4f9;border-radius:6px;padding:5px 8px}
+form{display:grid;gap:16px}select,input{display:block;width:100%;margin-top:5px;font-size:15px;color:#192437}form button{background:#2563df;border:none;color:white;padding:13px;font-weight:600}
+form button:hover{background:#174ec1}#message{font-size:14px;overflow-wrap:anywhere;color:#147055}#message.error{color:#ae3d32}
+details{border-left:2px solid #cedbf4;margin-left:6px;padding:0 0 15px 19px}details:first-child{margin-top:18px}details:last-child{padding-bottom:0}
+summary{list-style:none;position:relative}summary:before{content:"";position:absolute;left:-26px;top:6px;width:12px;height:12px;background:#fff;border:2px solid #6180b5;border-radius:4px;box-sizing:border-box}
+details:first-child summary:before{background:#326ce5;border-color:#326ce5}
+summary .row{flex-wrap:wrap;gap:5px}summary p{font-size:14px;margin-top:4px}details code{display:block;margin-top:6px;color:#596b8a}
+#status{font-size:14px;color:#137255}#status.warn{color:#a05d09}
+@media(max-width:850px){.nodes{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.layout>div{display:contents}form{grid-row:2}}
+@media(max-width:550px){main,header>div{padding:0 12px}.grid{gap:9px}section,form{padding:14px}.nodes button{padding:11px}h1{font-size:18px}header small{font-size:11px}.row{flex-wrap:wrap;gap:6px}.items{order:3;flex-basis:100%}.nodes small{display:none}}
+</style>
+<header><div>
+  <h1><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#81d6ff" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M9 6l13 7v7"/></svg>Игровая сеть</h1>
+  <small id="clock">Подключение…</small>
+</div></header>
+<main>
+  <div class="row"><h2>Состояние нод</h2><span id="status"></span></div>
+  <div class="grid nodes" id="nodes"></div>
+  <div class="grid layout">
+    <div class="grid">
+      <section><div class="row"><h2>Игроки</h2><small id="source"></small></div><div id="players"></div></section>
+      <section><div class="row"><h2>Последние блоки</h2><small id="pending"></small></div><div id="blocks"></div></section>
+    </div>
+    <form id="transfer">
+      <div class="row"><h2>Демоперевод</h2><small>Без комиссии</small></div>
+      <label>Отправитель<select id="from" required></select></label>
+      <label>Получатель<select id="to" required></select></label>
+      <label>Предмет<select id="item"></select></label>
+      <label>Монеты<input id="amount" type="number" min="0" step="1" value="25" required></label>
+      <button id="submit" disabled>Отправить</button>
+      <p class="muted" id="message" role="status">Для передачи только предмета укажите 0 монет.</p>
+    </form>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const short = hash => hash.length<=14?hash:hash.slice(0,8)+'…'+hash.slice(-5)
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const nameOf = address => names[address] || short(address)
+let names={}, selected=0, snapshots=[], sending=false, waiting='', previous=''
+const ids=[1,2,3,4]
+const tip = s => s.Blocks[0]
+const buttons=ids.map(id=>{
+  const btn=document.createElement('button')
+  btn.onclick=()=>{selected=id-1;render()}
+  $('nodes').append(btn)
+  return btn
+})
+
+function options(id,values){
+  const el=$(id), old=el.value
+  el.replaceChildren(...values.map(([value,label])=>new Option(label,value)))
+  if(values.some(([v])=>v===old))el.value=old
+}
+function updateForm(){
+  const people=snapshots[selected]?.Players || []
+  const sender=people.find(p=>p.Address===$('from').value)
+  options('to',people.filter(p=>p!==sender).map(p=>[p.Address,nameOf(p.Address)]))
+  options('item',[['','Только монеты'],...(sender?.Items||[]).map(i=>[i.ID,i.Name+' · '+short(i.ID)])])
+  $('amount').max=sender?.Balance||0
+}
+$('from').onchange=updateForm
+
+function showMessage(text,error=false){
+  $('message').textContent=text
+  $('message').className=error?'error':''
+}
+function render(){
+  const online=snapshots.filter(Boolean)
+  const same=new Set(online.map(s=>tip(s).Hash)).size===1
+  $('status').className=online.length===4 && same?'':'warn'
+  $('status').textContent=`${online.length}/4 в сети`+(online.length<2?'':same?' · Вершины совпадают':' · Разные вершины')
+  buttons.forEach((btn,i)=>{
+    const b=snapshots[i] && tip(snapshots[i])
+    btn.setAttribute('aria-pressed',i===selected)
+    btn.className=!b?'off':same?'':'warn'
+    btn.innerHTML=`<div class="row"><b><i class="dot"></i>Нода ${i+1}</b><small>:${8080+i}</small></div>`+
+      (b?`<span>Блок <b>#${b.Header.Height}</b></span><code title="${esc(b.Hash)}">${esc(short(b.Hash))}</code>`:'<span>Недоступна</span><code>—</code>')
+  })
+  const s=snapshots[selected]
+  $('submit').disabled=!s||sending
+  $('source').textContent=`Нода ${selected+1}`
+  $('pending').textContent=s?`В очереди: ${s.Pending}`:''
+  if(!s){
+    previous=''
+    $('players').textContent='Нет связи. Выберите работающую ноду выше.'
+    $('blocks').textContent='—'
+    options('from',[]);updateForm()
+    return
+  }
+  if(waiting && s.Blocks.some(b=>b.Transactions?.some(t=>t.ID===waiting))){
+    showMessage('Перевод подтверждён · '+short(waiting))
+    waiting=''
+  }
+  const key=selected+tip(s).Hash
+  if(key===previous)return
+  previous=key
+  $('players').innerHTML=s.Players.map(p=>`<article class="row">
+    <div class="who"><span class="avatar">${esc(nameOf(p.Address)[0])}</span><div><b>${esc(nameOf(p.Address))}</b>
+    <small title="${esc(p.Address)}">${esc(short(p.Address))}</small></div></div>
+    <div class="items">${p.Items.map(i=>`<span class="item" title="${esc(i.ID)}">${esc(i.Name)}</span>`).join('')||'<small>Нет предметов</small>'}</div>
+    <span class="coins">${p.Balance.toLocaleString('ru')}</span></article>`).join('')
+  options('from',s.Players.filter(p=>names[p.Address]).map(p=>[p.Address,nameOf(p.Address)]))
+  updateForm()
+  const items=new Map(s.Players.flatMap(p=>p.Items.map(i=>[i.ID,i.Name])))
+  $('blocks').innerHTML=s.Blocks.map(b=>{
+    const txs=b.Transactions||[]
+    const lines=txs.map(t=>{
+      const from=t.Type==='grant'?'Выдача':nameOf(t.From)
+      const assets=[items.get(t.ItemID)||t.ItemID,t.Amount?`${t.Amount} мон.`:''].filter(Boolean)
+      return `<p>${esc(from)} → ${esc(nameOf(t.To))} · ${esc(assets.join(' + '))}</p>`
+    })
+    return `<details><summary><div class="row"><b>#${b.Header.Height} · ${b.Header.Height?'Блок':'Genesis'}</b>
+      <small>${new Date(b.Header.Timestamp*1000).toLocaleString('ru')}</small></div>
+      ${lines[0]||'<p>3 игрока · по 1 000 монет и одному предмету</p>'}
+      <small>${esc(short(b.Hash))} · ${lines.length>1?`ещё ${lines.length-1} · `:''}Подробнее ▾</small></summary>
+      ${lines.slice(1).join('')}<code>Хеш: ${esc(b.Hash)}</code><code>Родитель: ${esc(b.Header.PrevHash)}</code>
+      <code>Nonce: ${b.Header.Nonce} · Сложность: ${b.Header.Difficulty}</code>
+      ${txs.map(t=>`<code>TX: ${esc(t.ID)}</code>`).join('')}</details>`
+  }).join('')
+}
+async function refresh(){
+  snapshots=await Promise.all(ids.map(async id=>{
+    try{
+      const r=await fetch('/nodes/'+id,{cache:'no-store'})
+      if(r.ok)return await r.json()
+    }catch{}
+    return null
+  }))
+  $('clock').textContent='Обновлено в '+new Date().toLocaleTimeString('ru')
+  render()
+  setTimeout(refresh,1200)
+}
+$('transfer').onsubmit=async e=>{
+  e.preventDefault()
+  sending=true
+  $('submit').disabled=true
+  waiting=''
+  showMessage('Отправка…')
+  try{
+    const r=await fetch(`/nodes/${selected+1}/send`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({From:$('from').value,To:$('to').value,Item:$('item').value,Amount:$('amount').value})})
+    const text=await r.text()
+    if(!r.ok)throw Error(text)
+    waiting=text
+    showMessage('В очереди · '+short(text))
+  }catch(err){showMessage(err.message,true)}
+  sending=false
+  render()
+}
+fetch('/names').then(r=>r.json()).then(data=>{names=data;refresh()})
+</script>
+</html>

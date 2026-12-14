@@ -58,6 +58,17 @@ func (n *Node) State() *core.State {
 	return n.ledger.State()
 }
 
+// Состояние, очередь и последние блоки относятся к одной вершине.
+func (n *Node) Snapshot() (*core.State, int, []*core.Block) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	blocks := []*core.Block{n.ledger.LastBlock()}
+	for len(blocks) < 8 && blocks[len(blocks)-1].Header.Height > 0 {
+		blocks = append(blocks, n.ledger.Block(blocks[len(blocks)-1].Header.PrevHash))
+	}
+	return n.ledger.State(), n.pool.Len(), blocks
+}
+
 func (n *Node) notify() {
 	select {
 	case n.wake <- struct{}{}:

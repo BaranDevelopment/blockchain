@@ -61,6 +61,10 @@ func (s *State) Account(address string) (Account, bool) {
 	return account, ok
 }
 
+func (s *State) Addresses() []string {
+	return slices.Sorted(maps.Keys(s.accounts))
+}
+
 func (s *State) Item(id string) (Item, bool) {
 	item, ok := s.items[id]
 	return item, ok

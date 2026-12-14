@@ -12,6 +12,8 @@ type Mempool struct {
 	pending *core.State
 }
 
+func (m *Mempool) Len() int { return len(m.txs) }
+
 func NewMempool(s *core.State) *Mempool {
 	return &Mempool{pending: s.Clone()}
 }
