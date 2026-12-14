@@ -7,6 +7,7 @@ import (
 	"log"
 	"time"
 
+	"blockchain/internal/network"
 	"github.com/libp2p/go-libp2p"
 	"github.com/libp2p/go-libp2p/core/host"
 	"github.com/libp2p/go-libp2p/core/peer"
@@ -29,6 +30,17 @@ func NewP2P(listenAddr string) (*P2P, error) {
 
 func (p *P2P) LocalPeer() peer.AddrInfo {
 	return peer.AddrInfo{ID: p.host.ID(), Addrs: p.host.Addrs()}
+}
+
+func (p *P2P) Topology(bootstrapAddr string) network.Topology {
+	result := network.Topology{ID: p.host.ID().String(), Peers: []string{}}
+	if info, err := peer.AddrInfoFromString(bootstrapAddr); err == nil {
+		result.Bootstrap = info.ID.String()
+	}
+	for _, id := range p.host.Network().Peers() {
+		result.Peers = append(result.Peers, id.String())
+	}
+	return result
 }
 
 // Bootstrap подключается по указанному адресу и возвращает Peer ID для запросов.

@@ -15,10 +15,23 @@ small,label,.muted{color:#657288;font-size:13px}header small{color:#b7c8e0}
 code{font:13px monospace;overflow-wrap:anywhere}
 button,select,input{font:inherit;color:inherit;border:1px solid #d5dce7;background:white;border-radius:9px;padding:10px;min-width:0}
 button,select,summary{cursor:pointer}button:disabled{cursor:default;opacity:.6}
-.grid{display:grid;gap:14px}.nodes{grid-template-columns:repeat(4,1fr);margin:12px 0 24px}
-.nodes button{text-align:left;padding:15px 18px;display:grid;gap:7px;min-width:0}
-.nodes button:hover{border-color:#5487e9}.nodes [aria-pressed=true]{background:#edf4ff;border-color:#326ce5;box-shadow:0 0 0 1px #326ce5}
-.nodes code{color:#50637e}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#15a37b;margin-right:8px}
+.grid{display:grid;gap:14px}
+.topology{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);margin:12px 0 18px;border-radius:15px;overflow:hidden;color:#f2f7ff;background:#17283f}
+.nodes{position:relative;height:310px;background:radial-gradient(#29405b 1px,transparent 1px) 0 0/18px 18px,#101e32}
+#links{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#598fcc;stroke-width:2}
+#links path{vector-effect:non-scaling-stroke}#links .discovery{stroke:#5fdbc6;stroke-dasharray:6 6}
+.nodes button{position:absolute;transform:translate(-50%,-50%);background:#203753;color:white;border:1px solid #547395;width:min(30%,132px);padding:10px 4px;box-shadow:0 3px 10px #08152966}
+.nodes button:hover,.nodes [aria-pressed=true]{background:#244a7d;border-color:#91caff;box-shadow:0 0 0 4px #5487e945}
+.nodes button small{display:block;color:#c3d6ec;margin-top:3px}
+.nodes #hub{left:50%;top:50%;background:#133d43;border-color:#50c9b4;color:#afffec}
+.nodes .off,.nodes #hub.off{background:#283445;border-color:#586272;color:#b5c3d6}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#53e2b9;margin-right:8px}
+.topology aside{padding:21px 24px;min-width:0;display:grid;align-content:center;gap:10px}
+.topology aside small{color:#adc0d6}
+.topology aside code{display:block;font-size:12px;margin-top:3px;color:#d9e8ff}
+.legend{border-top:1px solid #38506b;padding-top:12px;display:flex;gap:16px;flex-wrap:wrap}
+.legend small:before{content:"";display:inline-block;width:22px;border-top:2px solid #598fcc;vertical-align:middle;margin-right:7px}
+.legend small+small:before{border-top:dashed 2px #5fdbc6}
 .off .dot{background:#a2aab8}.warn .dot{background:#ee9723}
 .layout{grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);align-items:start;padding-bottom:30px}
 section,form{background:white;border:1px solid #e0e5ee;border-radius:14px;padding:20px;min-width:0}
@@ -35,16 +48,25 @@ summary{list-style:none;position:relative}summary:before{content:"";position:abs
 details:first-child summary:before{background:#326ce5;border-color:#326ce5}
 summary .row{flex-wrap:wrap;gap:5px}summary p{font-size:14px;margin-top:4px}details code{display:block;margin-top:6px;color:#596b8a}
 #status{font-size:14px;color:#137255}#status.warn{color:#a05d09}
-@media(max-width:850px){.nodes{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.layout>div{display:contents}form{grid-row:2}}
-@media(max-width:550px){main,header>div{padding:0 12px}.grid{gap:9px}section,form{padding:14px}.nodes button{padding:11px}h1{font-size:18px}header small{font-size:11px}.row{flex-wrap:wrap;gap:6px}.items{order:3;flex-basis:100%}.nodes small{display:none}}
+@media(max-width:850px){.topology,.layout{grid-template-columns:1fr}.layout>div{display:contents}#transfer{grid-row:2}}
+@media(max-width:550px){main,header>div{padding:0 12px}.grid{gap:9px}section,form{padding:14px}.nodes button{font-size:13px}.nodes button small{font-size:11px}.topology aside{padding:16px}h1{font-size:18px}header small{font-size:11px}.row{flex-wrap:wrap;gap:6px}.items{order:3;flex-basis:100%}}
 </style>
 <header><div>
   <h1><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#81d6ff" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M9 6l13 7v7"/></svg>Игровая сеть</h1>
   <small id="clock">Подключение…</small>
 </div></header>
 <main>
-  <div class="row"><h2>Состояние нод</h2><span id="status"></span></div>
-  <div class="grid nodes" id="nodes"></div>
+  <div class="row"><h2>Топология сети</h2><span id="status"></span></div>
+  <div class="topology">
+    <div class="nodes" id="nodes">
+      <svg id="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <button id="hub">Bootstrap</button>
+    </div>
+    <aside>
+      <div id="peer" class="grid"></div>
+      <div class="legend"><small>Связь P2P</small><small>Обнаружение</small></div>
+    </aside>
+  </div>
   <div class="grid layout">
     <div class="grid">
       <section><div class="row"><h2>Игроки</h2><small id="source"></small></div><div id="players"></div></section>
@@ -69,12 +91,57 @@ const nameOf = address => names[address] || short(address)
 let names={}, selected=0, snapshots=[], sending=false, waiting='', previous=''
 const ids=[1,2,3,4]
 const tip = s => s.Blocks[0]
+const points=[[18,20],[82,20],[18,80],[82,80]]
+let inspectHub=false
+$('hub').onclick=()=>{inspectHub=true;render()}
 const buttons=ids.map(id=>{
   const btn=document.createElement('button')
-  btn.onclick=()=>{selected=id-1;render()}
+  const [x,y]=points[id-1]
+  btn.style.left=x+'%'
+  btn.style.top=y+'%'
+  btn.onclick=()=>{inspectHub=false;selected=id-1;render()}
   $('nodes').append(btn)
   return btn
 })
+
+function drawNetwork(same){
+  const net=snapshots.map(s=>s?.Network)
+  const hub=net.find(n=>n?.Bootstrap)?.Bootstrap
+  const connected=net.map(n=>!!hub && n?.Bootstrap===hub && n.Peers.includes(hub))
+  const paths=[]
+  const neighbors=ids.map(()=>[])
+  buttons.forEach((btn,i)=>{
+    const b=snapshots[i] && tip(snapshots[i])
+    btn.setAttribute('aria-pressed',!inspectHub && i===selected)
+    btn.className=!b?'off':same?'':'warn'
+    btn.innerHTML=`<b><i class="dot"></i>Нода ${i+1}</b><small>${b?'Блок #'+b.Header.Height:'Нет связи'}</small>`
+    if(connected[i])paths.push(`<path class="discovery" d="M50 50 L${points[i]}"/>`)
+    for(let j=i+1;j<ids.length;j++){
+      if(!net[i] || !net[j] || !net[i].Peers.includes(net[j].ID) || !net[j].Peers.includes(net[i].ID))continue
+      neighbors[i].push(j+1)
+      neighbors[j].push(i+1)
+      // Противоположные углы соединяем в обход Bootstrap.
+      const curve=i===0&&j===3?'C59 28 75 36':i===1&&j===2?'C76 63 58 74':'L'
+      paths.push(`<path d="M${points[i]} ${curve} ${points[j]}"/>`)
+    }
+  })
+  $('links').innerHTML=paths.join('')
+  const count=connected.filter(Boolean).length
+  $('hub').className=count?'':'off'
+  $('hub').setAttribute('aria-pressed',inspectHub)
+  $('hub').innerHTML=`<b>Bootstrap</b><small>${count?count+' из 4 нод':'Нет связей'}</small>`
+  const info=(label,value)=>`<div><small>${label}</small><code>${esc(value||'—')}</code></div>`
+  const n=net[selected]
+  if(inspectHub){
+    $('peer').innerHTML=`<h2>Bootstrap</h2><small>Знакомит участников сети. Не хранит блоки и не майнит.</small>`+
+      info('Peer ID',hub)+info('Подключены',ids.filter((_,i)=>connected[i]).map(id=>'Нода '+id).join(', '))
+  }else{
+    $('peer').innerHTML=`<h2>Нода ${selected+1} · :${8080+selected}</h2>`+
+      (n?info('Peer ID',n.ID)+info('Последний блок',tip(snapshots[selected]).Hash)+
+        info('Прямые соединения',[...(connected[selected]?['Bootstrap']:[]),...neighbors[selected].map(id=>'Нода '+id)].join(', ')):
+        '<small>Сведения о соединениях недоступны</small>')
+  }
+}
 
 function options(id,values){
   const el=$(id), old=el.value
@@ -99,13 +166,7 @@ function render(){
   const same=new Set(online.map(s=>tip(s).Hash)).size===1
   $('status').className=online.length===4 && same?'':'warn'
   $('status').textContent=`${online.length}/4 в сети`+(online.length<2?'':same?' · Вершины совпадают':' · Разные вершины')
-  buttons.forEach((btn,i)=>{
-    const b=snapshots[i] && tip(snapshots[i])
-    btn.setAttribute('aria-pressed',i===selected)
-    btn.className=!b?'off':same?'':'warn'
-    btn.innerHTML=`<div class="row"><b><i class="dot"></i>Нода ${i+1}</b><small>:${8080+i}</small></div>`+
-      (b?`<span>Блок <b>#${b.Header.Height}</b></span><code title="${esc(b.Hash)}">${esc(short(b.Hash))}</code>`:'<span>Недоступна</span><code>—</code>')
-  })
+  drawNetwork(same)
   const s=snapshots[selected]
   $('submit').disabled=!s||sending
   $('source').textContent=`Нода ${selected+1}`

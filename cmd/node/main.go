@@ -14,6 +14,7 @@ import (
 
 	"blockchain/internal/api"
 	"blockchain/internal/core"
+	"blockchain/internal/network"
 	"blockchain/internal/network/client"
 	"blockchain/internal/node"
 )
@@ -75,7 +76,8 @@ func run(ctx context.Context, listenAddr, bootstrapAddr, path, httpAddr string) 
 	if err != nil {
 		return err
 	}
-	server := &http.Server{Handler: api.Handler(n, gossip.Transaction), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
+	handler := api.Handler(n, gossip.Transaction, func() network.Topology { return p2p.Topology(bootstrapAddr) })
+	server := &http.Server{Handler: handler, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	done := make(chan error, 1)
 	go func() {
 		err := server.Serve(listener)

@@ -34,7 +34,7 @@ func start(t *testing.T) playerNode {
 	g, err := p.StartGossip(t.Context(), n)
 	require.NoError(t, err)
 	p.StartSync(t.Context(), n, "")
-	server := httptest.NewServer(api.Handler(n, g.Transaction))
+	server := httptest.NewServer(api.Handler(n, g.Transaction, nil))
 	t.Cleanup(server.Close)
 	done := make(chan error, 1)
 	go func() { done <- n.Run(t.Context(), g.Block) }()

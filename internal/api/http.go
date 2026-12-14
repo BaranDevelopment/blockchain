@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"blockchain/internal/core"
+	"blockchain/internal/network"
 	"blockchain/internal/node"
 )
 
@@ -15,7 +16,7 @@ func reply(w http.ResponseWriter, status int, data any) {
 	_ = json.NewEncoder(w).Encode(data)
 }
 
-func Handler(n *node.Node, publish func(*core.Transaction)) http.Handler {
+func Handler(n *node.Node, publish func(*core.Transaction), topology func() network.Topology) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, r *http.Request) {
 		s, pending, blocks := n.Snapshot()
@@ -29,11 +30,16 @@ func Handler(n *node.Node, publish func(*core.Transaction)) http.Handler {
 			account, _ := s.Account(address)
 			players = append(players, player{address, account, s.Inventory(address)})
 		}
+		var links network.Topology
+		if topology != nil {
+			links = topology()
+		}
 		reply(w, 200, struct {
+			Network network.Topology
 			Players []player
 			Pending int
 			Blocks  []*core.Block
-		}{players, pending, blocks})
+		}{links, players, pending, blocks})
 	})
 	mux.HandleFunc("GET /tip", func(w http.ResponseWriter, r *http.Request) { reply(w, 200, n.Tip()) })
 	mux.HandleFunc("GET /blocks/{hash}", func(w http.ResponseWriter, r *http.Request) {
