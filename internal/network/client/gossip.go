@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 
 	"blockchain/internal/core"
@@ -52,7 +53,12 @@ func (p *P2P) StartGossip(ctx context.Context, n *node.Node) (*Gossip, error) {
 				} else {
 					var b core.Block
 					if len(msg.Data) <= core.MaxBlockSize && json.Unmarshal(msg.Data, &b) == nil {
-						_ = n.Accept(&b)
+						if errors.Is(n.Accept(&b), core.ErrUnknownParent) {
+							select {
+							case p.syncNow <- struct{}{}:
+							default:
+							}
+						}
 					}
 				}
 			}

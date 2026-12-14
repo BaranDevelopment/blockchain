@@ -42,6 +42,12 @@ func (n *Node) Block(hash string) *core.Block {
 	return n.ledger.Block(hash)
 }
 
+func (n *Node) At(height uint64) *core.Block {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.ledger.At(height)
+}
+
 func (n *Node) State() *core.State {
 	n.mu.Lock()
 	defer n.mu.Unlock()
