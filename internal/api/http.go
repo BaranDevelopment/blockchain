@@ -17,6 +17,24 @@ func reply(w http.ResponseWriter, status int, data any) {
 
 func Handler(n *node.Node, publish func(*core.Transaction)) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, r *http.Request) {
+		s, pending, blocks := n.Snapshot()
+		type player struct {
+			Address string
+			core.Account
+			Items []core.Item
+		}
+		var players []player
+		for _, address := range s.Addresses() {
+			account, _ := s.Account(address)
+			players = append(players, player{address, account, s.Inventory(address)})
+		}
+		reply(w, 200, struct {
+			Players []player
+			Pending int
+			Blocks  []*core.Block
+		}{players, pending, blocks})
+	})
 	mux.HandleFunc("GET /tip", func(w http.ResponseWriter, r *http.Request) { reply(w, 200, n.Tip()) })
 	mux.HandleFunc("GET /blocks/{hash}", func(w http.ResponseWriter, r *http.Request) {
 		b := n.Block(r.PathValue("hash"))
