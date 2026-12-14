@@ -1,35 +1,27 @@
 package core
 
-import (
-	"fmt"
-	"sync"
-)
-
+// Доступ к Ledger сериализует нода. Наружу выдаются только снимки.
 type Ledger struct {
-	mu     sync.RWMutex
-	Blocks []*Block
+	blocks map[string]*Block
+	tip    *Block
+	state  *State
 }
 
 func NewLedger() *Ledger {
-	l := &Ledger{}
-	genesis, _ := Genesis()
-	l.Blocks = append(l.Blocks, genesis)
-	return l
+	b, s := Genesis()
+	return &Ledger{blocks: map[string]*Block{b.Hash: b}, tip: b, state: s}
 }
 
-func (l *Ledger) LastBlock() *Block {
-	l.mu.RLock()
-	defer l.mu.RUnlock()
-	return l.Blocks[len(l.Blocks)-1]
-}
+func (l *Ledger) LastBlock() *Block { return l.tip.Clone() }
+func (l *Ledger) State() *State     { return l.state.Clone() }
 
 func (l *Ledger) Append(b *Block) error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	last := l.Blocks[len(l.Blocks)-1]
-	if b.Header.PrevHash != last.Hash {
-		return fmt.Errorf("prev hash mismatch")
+	next, err := l.state.ApplyBlock(l.tip, b)
+	if err != nil {
+		return err
 	}
-	l.Blocks = append(l.Blocks, b)
+	l.tip = b.Clone()
+	l.blocks[b.Hash] = l.tip
+	l.state = next
 	return nil
 }
