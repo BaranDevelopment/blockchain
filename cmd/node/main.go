@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"blockchain/internal/network/client"
+	"blockchain/internal/node"
 
 	"github.com/libp2p/go-libp2p/core/peer"
 )
@@ -28,17 +29,23 @@ type app struct {
 func main() {
 	listenAddr := flag.String("listen", "/ip4/127.0.0.1/tcp/9000", "local listen multiaddress")
 	bootstrapAddr := flag.String("bootstrap", "", "bootstrap multiaddress including /p2p/<peerID>")
+	db := flag.String("db", "chain.db", "block database")
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx, *listenAddr, *bootstrapAddr); err != nil {
+	if err := run(ctx, *listenAddr, *bootstrapAddr, *db); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(ctx context.Context, listenAddr, bootstrapAddr string) error {
+func run(ctx context.Context, listenAddr, bootstrapAddr, path string) error {
+	n, err := node.Open(path)
+	if err != nil {
+		return err
+	}
+	defer n.Close()
 	p2p, err := client.NewP2P(listenAddr)
 	if err != nil {
 		return err
@@ -74,6 +81,5 @@ func run(ctx context.Context, listenAddr, bootstrapAddr string) error {
 		}
 	}
 
-	<-ctx.Done()
-	return nil
+	return n.Run(ctx, nil)
 }
