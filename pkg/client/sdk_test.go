@@ -22,7 +22,7 @@ func TestSDK(t *testing.T) {
 	n, err := node.Open(filepath.Join(t.TempDir(), "db"))
 	require.NoError(t, err)
 	defer n.Close()
-	server := httptest.NewServer(api.Handler(n, nil))
+	server := httptest.NewServer(api.Handler(n, nil, nil))
 	defer server.Close()
 	c := New(server.URL)
 	a, err := c.Player(core.Alice)

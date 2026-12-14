@@ -15,7 +15,7 @@ func TestAPI(t *testing.T) {
 	n, err := node.Open(filepath.Join(t.TempDir(), "chain.db"))
 	require.NoError(t, err)
 	defer n.Close()
-	h := Handler(n, nil)
+	h := Handler(n, nil, nil)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/players/"+core.Alice, nil))
 	require.Equal(t, 200, w.Code)

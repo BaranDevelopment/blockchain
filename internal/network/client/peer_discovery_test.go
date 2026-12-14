@@ -15,6 +15,10 @@ func TestRequestAndConnectToPeers(t *testing.T) {
 	connectToBootstrap(t, client, bootstrap)
 
 	bootstrapID := bootstrap.LocalPeer().ID
+	address := bootstrap.LocalPeer().Addrs[0].String() + "/p2p/" + bootstrapID.String()
+	links := client.Topology(address)
+	require.Equal(t, bootstrapID.String(), links.Bootstrap)
+	require.Equal(t, []string{links.Bootstrap}, links.Peers)
 	peers, err := client.RequestPeers(t.Context(), bootstrapID)
 	require.NoError(t, err)
 	require.Empty(t, peers)
@@ -37,4 +41,7 @@ func TestRequestAndConnectToPeers(t *testing.T) {
 
 	require.NoError(t, client.ConnectToPeers(t.Context(), peers))
 	require.NotEmpty(t, client.host.Network().ConnsToPeer(otherID))
+	require.ElementsMatch(t, []string{links.Bootstrap, otherID.String()}, client.Topology(address).Peers)
+	require.NoError(t, client.host.Network().ClosePeer(otherID))
+	require.Eventually(t, func() bool { return len(client.Topology(address).Peers) == 1 }, time.Second, 10*time.Millisecond)
 }
