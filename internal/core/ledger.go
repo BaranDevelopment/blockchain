@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"sync"
-	"time"
 )
 
 type Ledger struct {
@@ -13,15 +12,7 @@ type Ledger struct {
 
 func NewLedger() *Ledger {
 	l := &Ledger{}
-	genesis := &Block{
-		Header: BlockHeader{
-			PrevHash:   "0000000000000000000000000000000000000000000000000000000000000000",
-			Timestamp:  time.Now().Unix(),
-			Difficulty: 1,
-			Height:     0,
-		},
-	}
-	genesis.Hash = genesis.ComputeHash()
+	genesis, _ := Genesis()
 	l.Blocks = append(l.Blocks, genesis)
 	return l
 }
