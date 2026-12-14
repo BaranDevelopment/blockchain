@@ -58,6 +58,12 @@ func run(ctx context.Context, listenAddr, bootstrapAddr, path string) error {
 		}
 	}()
 
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	gossip, err := p2p.StartGossip(ctx, n)
+	if err != nil {
+		return err
+	}
 	local := a.p2p.LocalPeer()
 	if len(local.Addrs) > 0 {
 		log.Printf("P2P listening on %s/p2p/%s", local.Addrs[0], local.ID)
@@ -81,5 +87,5 @@ func run(ctx context.Context, listenAddr, bootstrapAddr, path string) error {
 		}
 	}
 
-	return n.Run(ctx, nil)
+	return n.Run(ctx, gossip.Block)
 }
