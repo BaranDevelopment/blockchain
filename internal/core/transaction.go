@@ -54,6 +54,9 @@ func (s *State) ApplyTransaction(tx *Transaction) error {
 	if tx == nil || !utf8.ValidString(tx.ItemID) || !utf8.ValidString(tx.To) || tx.ID != tx.Hash() {
 		return errors.New("invalid transaction")
 	}
+	if data, _ := json.Marshal(tx); len(data) > MaxTxSize {
+		return errors.New("transaction too large")
+	}
 	if !crypto.Verify(tx.From, tx.PublicKey, tx.signingBytes(), tx.Signature) {
 		return errors.New("invalid transaction signature")
 	}
