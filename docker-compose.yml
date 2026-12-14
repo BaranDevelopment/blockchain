@@ -1,5 +1,7 @@
 
 x-node: &node
+  environment:
+    GAME_ISSUER: ${GAME_ISSUER:-}
   image: ${COMPOSE_PROJECT_NAME}-game:local
   pull_policy: never
   init: true

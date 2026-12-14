@@ -18,11 +18,18 @@ var blocks = []byte("blocks")
 // Журнал сохраняет и боковые ветки. Порядок приёма гарантирует, что
 // при восстановлении родитель будет проверен раньше потомка.
 func Open(path string) (*Store, *core.Ledger, error) {
+	return OpenFor(path, core.Issuer)
+}
+
+func OpenFor(path, issuer string) (*Store, *core.Ledger, error) {
+	l, err := core.NewLedgerFor(issuer)
+	if err != nil {
+		return nil, nil, err
+	}
 	db, err := bolt.Open(path, 0600, &bolt.Options{Timeout: time.Second})
 	if err != nil {
 		return nil, nil, err
 	}
-	l := core.NewLedger()
 	err = db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket(blocks)
 		if b == nil {

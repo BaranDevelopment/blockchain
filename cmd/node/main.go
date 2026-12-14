@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"blockchain/internal/api"
+	"blockchain/internal/core"
 	"blockchain/internal/network/client"
 	"blockchain/internal/node"
 )
@@ -33,7 +34,11 @@ func main() {
 }
 
 func run(ctx context.Context, listenAddr, bootstrapAddr, path, httpAddr string) error {
-	n, err := node.Open(path)
+	issuer := os.Getenv("GAME_ISSUER")
+	if issuer == "" {
+		issuer = core.Issuer
+	}
+	n, err := node.OpenFor(path, issuer)
 	if err != nil {
 		return err
 	}

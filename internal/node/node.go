@@ -21,7 +21,11 @@ type Node struct {
 }
 
 func Open(path string) (*Node, error) {
-	db, l, err := storage.Open(path)
+	return OpenFor(path, core.Issuer)
+}
+
+func OpenFor(path, issuer string) (*Node, error) {
+	db, l, err := storage.OpenFor(path, issuer)
 	if err != nil {
 		return nil, err
 	}

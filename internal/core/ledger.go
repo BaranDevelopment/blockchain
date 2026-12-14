@@ -10,14 +10,23 @@ var ErrKnownBlock = errors.New("block already known")
 
 // Доступ к Ledger сериализует нода. Наружу выдаются только снимки.
 type Ledger struct {
-	blocks map[string]*Block
-	tip    *Block
-	state  *State
+	initial *State
+	blocks  map[string]*Block
+	tip     *Block
+	state   *State
 }
 
 func NewLedger() *Ledger {
-	b, s := Genesis()
-	return &Ledger{blocks: map[string]*Block{b.Hash: b}, tip: b, state: s}
+	l, _ := NewLedgerFor(Issuer)
+	return l
+}
+
+func NewLedgerFor(issuer string) (*Ledger, error) {
+	if !validAddress(issuer) || issuer == Alice || issuer == Bob || issuer == Charlie {
+		return nil, errors.New("invalid issuer address")
+	}
+	b, s := genesisFor(issuer)
+	return &Ledger{blocks: map[string]*Block{b.Hash: b}, tip: b, state: s, initial: s}, nil
 }
 
 func (l *Ledger) LastBlock() *Block { return l.tip.Clone() }
@@ -71,7 +80,7 @@ func (l *Ledger) stateAt(parent *Block) (*State, error) {
 	if parent == l.tip {
 		return l.state, nil
 	}
-	_, s := Genesis()
+	s := l.initial.Clone()
 	for _, b := range l.path(parent) {
 		for _, tx := range b.Transactions {
 			if err := s.ApplyTransaction(tx); err != nil {

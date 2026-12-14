@@ -16,11 +16,15 @@ const (
 
 // Вместо транзакций Genesis фиксирует хеш начального распределения.
 func Genesis() (*Block, *State) {
+	return genesisFor(Issuer)
+}
+
+func genesisFor(issuer string) (*Block, *State) {
 	allocation := struct {
 		Issuer  string
 		Balance uint64
 		Items   []Item
-	}{Issuer, 1000, []Item{
+	}{issuer, 1000, []Item{
 		{ID: "item-001", Name: "Iron Sword", Owner: Alice},
 		{ID: "item-002", Name: "Wooden Shield", Owner: Bob},
 		{ID: "item-003", Name: "Magic Staff", Owner: Charlie},
@@ -29,6 +33,13 @@ func Genesis() (*Block, *State) {
 	root := sha256.Sum256(data)
 	b := &Block{Header: BlockHeader{PrevHash: strings.Repeat("0", 64), MerkleRoot: hex.EncodeToString(root[:]), Timestamp: 1700000000, Nonce: 88553, Difficulty: Difficulty}}
 	b.Hash = b.ComputeHash()
+	// Для своего администратора все ноды детерминированно находят один Genesis.
+	if issuer != Issuer {
+		for !HasProof(b.Hash) {
+			b.Header.Nonce++
+			b.Hash = b.ComputeHash()
+		}
+	}
 	accounts := map[string]Account{}
 	for _, item := range allocation.Items {
 		accounts[item.Owner] = Account{Balance: allocation.Balance}
