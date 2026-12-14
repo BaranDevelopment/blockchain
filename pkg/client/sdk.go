@@ -21,6 +21,15 @@ type Player struct {
 	Items []core.Item
 }
 
+type Snapshot struct {
+	Players []struct {
+		Address string
+		Player
+	}
+	Blocks  []Block
+	Pending int
+}
+
 func NewWallet() (*Wallet, error)             { return crypto.NewWallet() }
 func LoadWallet(path string) (*Wallet, error) { return crypto.LoadWallet(path) }
 
@@ -50,7 +59,8 @@ func (c *Client) request(method, path string, body io.Reader, result any) error 
 		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
 		return fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(msg))
 	}
-	return json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(result)
+	// Снимок содержит до восьми блоков по 1 МиБ и список игроков.
+	return json.NewDecoder(io.LimitReader(resp.Body, 10<<20)).Decode(result)
 }
 
 func (c *Client) Player(address string) (Player, error) {
@@ -62,6 +72,21 @@ func (c *Client) Player(address string) (Player, error) {
 func (c *Client) Tip() (Block, error) {
 	var b Block
 	err := c.request("GET", "/tip", nil, &b)
+	return b, err
+}
+
+func (c *Client) Snapshot() (Snapshot, error) {
+	var s Snapshot
+	err := c.request("GET", "/snapshot", nil, &s)
+	if err == nil && len(s.Blocks) == 0 {
+		return s, fmt.Errorf("empty chain snapshot")
+	}
+	return s, err
+}
+
+func (c *Client) Block(hash string) (Block, error) {
+	var b Block
+	err := c.request("GET", "/blocks/"+url.PathEscape(hash), nil, &b)
 	return b, err
 }
 

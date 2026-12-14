@@ -6,17 +6,31 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	"blockchain/pkg/client"
 )
 
 func main() {
 	log.SetFlags(0)
-	if len(os.Args) < 2 {
-		log.Fatal("cli new|address|player|tip|send|grant [flags]")
+	args := os.Args[1:]
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") || args[0] == "shell" {
+		if len(args) > 0 && args[0] == "shell" {
+			args = args[1:]
+		}
+		api := flag.String("api", defaultAPI, "HTTP-адрес ноды")
+		file := flag.String("wallet", "", "кошелёк игрока (по умолчанию — выбор из списка)")
+		flag.CommandLine.Parse(args)
+		if flag.NArg() != 0 {
+			log.Fatal("лишний аргумент: ", flag.Arg(0))
+		}
+		if err := runShell(*file, *api, os.Stdin, os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
-	cmd := os.Args[1]
-	api := flag.String("api", "http://127.0.0.1:8080", "node URL")
+	cmd := args[0]
+	api := flag.String("api", defaultAPI, "node URL")
 	file := flag.String("wallet", "player.wallet", "wallet file")
 	to := flag.String("to", "", "recipient or player address")
 	item := flag.String("item", "", "item ID")
