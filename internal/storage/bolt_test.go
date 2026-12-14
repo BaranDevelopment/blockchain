@@ -47,3 +47,21 @@ func TestCorruptJournal(t *testing.T) {
 		require.ErrorContains(t, err, "record 1")
 	}
 }
+
+func TestPrivateIssuer(t *testing.T) {
+	admin, err := crypto.NewWallet()
+	require.NoError(t, err)
+	player, err := crypto.NewWallet()
+	require.NoError(t, err)
+	path := filepath.Join(t.TempDir(), "private.db")
+	db, l, err := OpenFor(path, admin.Address())
+	require.NoError(t, err)
+	require.NoError(t, l.State().ApplyTransaction(core.NewGrant(admin, player.Address())))
+	require.NoError(t, db.Close())
+	_, _, err = Open(path)
+	require.ErrorContains(t, err, "invalid genesis")
+	db, restored, err := OpenFor(path, admin.Address())
+	require.NoError(t, err)
+	defer db.Close()
+	require.Equal(t, l.LastBlock(), restored.LastBlock())
+}

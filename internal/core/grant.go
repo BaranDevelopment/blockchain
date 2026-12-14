@@ -19,11 +19,16 @@ func NewGrant(issuer *crypto.Wallet, to string) *Transaction {
 	return tx
 }
 
+func validAddress(address string) bool {
+	_, err := hex.DecodeString(address)
+	return err == nil && len(address) == 64 && strings.ToLower(address) == address
+}
+
 func (s *State) applyGrant(tx *Transaction) error {
 	if tx.From != s.issuer || tx.Amount != StarterBalance || tx.ItemID != "starter-"+tx.To || tx.Nonce != 0 {
 		return errors.New("invalid starter grant")
 	}
-	if _, err := hex.DecodeString(tx.To); err != nil || len(tx.To) != 64 || strings.ToLower(tx.To) != tx.To || tx.To == s.issuer {
+	if !validAddress(tx.To) || tx.To == s.issuer {
 		return errors.New("invalid player address")
 	}
 	if _, ok := s.Account(tx.To); ok {
