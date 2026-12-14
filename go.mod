@@ -5,6 +5,7 @@ go 1.27.0
 require (
 	github.com/libp2p/go-libp2p v0.52.0
 	github.com/stretchr/testify v1.12.1
+	go.etcd.io/bbolt v1.5.1
 )
 
 require (
