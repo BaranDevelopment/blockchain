@@ -67,7 +67,8 @@ func (b *Bootstrap) KnownPeers() []peer.ID {
 func (b *Bootstrap) RandomPeers(requester peer.ID) []peer.AddrInfo {
 	var candidates []peer.AddrInfo
 	for _, id := range b.KnownPeers() {
-		if id == requester {
+		// До очередного ping отключившийся пир ещё может быть в KnownPeers.
+		if id == requester || len(b.host.Network().ConnsToPeer(id)) == 0 {
 			continue
 		}
 		info := b.host.Peerstore().PeerInfo(id)

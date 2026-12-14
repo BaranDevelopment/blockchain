@@ -37,8 +37,6 @@ func (p *P2P) StartSync(ctx context.Context, n *node.Node, bootstrap string) {
 	go func() {
 		tick := time.NewTicker(2 * time.Second)
 		defer tick.Stop()
-		discover := time.NewTicker(10 * time.Second)
-		defer discover.Stop()
 		for ctx.Err() == nil {
 			for _, id := range p.host.Network().Peers() {
 				if supported, _ := p.host.Peerstore().SupportsProtocols(id, syncProtocol); len(supported) == 0 {
@@ -53,34 +51,12 @@ func (p *P2P) StartSync(ctx context.Context, n *node.Node, bootstrap string) {
 				return
 			case <-tick.C:
 			case <-p.syncNow:
-			case <-discover.C:
-				if bootstrap != "" {
-					if err := p.Discover(ctx, bootstrap); err != nil {
-						log.Printf("discovery: %v", err)
-					}
-				}
 			}
 		}
 	}()
-}
-
-func (p *P2P) Discover(ctx context.Context, address string) error {
-	id, err := p.Bootstrap(ctx, address)
-	if err != nil {
-		return err
+	if bootstrap != "" {
+		go p.maintainMesh(ctx, bootstrap)
 	}
-	log.Printf("connected to bootstrap peer %s", address)
-	peers, err := p.RequestPeers(ctx, id)
-	if err != nil {
-		return err
-	}
-	if err := p.ConnectToPeers(ctx, peers); err != nil {
-		return err
-	}
-	if len(peers) > 0 {
-		log.Printf("connected to %d discovered peer(s)", len(peers))
-	}
-	return nil
 }
 
 func (p *P2P) fetch(ctx context.Context, id peer.ID, height *uint64) (*core.Block, error) {
