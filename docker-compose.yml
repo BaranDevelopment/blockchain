@@ -1,1 +1,77 @@
 
+x-node: &node
+  image: blockchain-p2p:local
+  pull_policy: never
+  init: true
+  networks: [p2p]
+  volumes:
+    - bootstrap-address:/bootstrap:ro
+  entrypoint: ["/bin/bash", "-ec"]
+  command:
+    - |
+      : > /tmp/node.log
+      read -r address < /bootstrap/address
+      exec /usr/local/bin/node -listen /ip4/0.0.0.0/tcp/9000 \
+        -bootstrap "$$address" 2> >(tee /tmp/node.log >&2)
+  healthcheck: &node-healthcheck
+    test: ["CMD", "grep", "-Eq", "connected to [1-9][0-9]* discovered peer", "/tmp/node.log"]
+    interval: 1s
+    timeout: 1s
+    retries: 20
+
+services:
+  bootstrap:
+    build: .
+    image: blockchain-p2p:local
+    pull_policy: build
+    init: true
+    networks: [p2p]
+    volumes:
+      - bootstrap-address:/bootstrap
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        : > /bootstrap/address
+        # Publish the current Peer ID using the Docker DNS name.
+        exec /usr/local/bin/bootstrap -listen /ip4/0.0.0.0/tcp/9001 2> >(
+          tee /dev/stderr |
+          sed -un 's|^.*Bootstrap listening on .*/p2p/|/dns4/bootstrap/tcp/9001/p2p/|p' > /bootstrap/address
+        )
+    healthcheck:
+      test: ["CMD", "test", "-s", "/bootstrap/address"]
+      interval: 1s
+      timeout: 1s
+      retries: 20
+
+  node1:
+    <<: *node
+    depends_on:
+      bootstrap:
+        condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD", "grep", "-q", "connected to bootstrap peer", "/tmp/node.log"]
+
+  node2:
+    <<: *node
+    depends_on:
+      node1:
+        condition: service_healthy
+
+  node3:
+    <<: *node
+    depends_on:
+      node2:
+        condition: service_healthy
+
+  node4:
+    <<: *node
+    depends_on:
+      node3:
+        condition: service_healthy
+
+networks:
+  p2p:
+
+volumes:
+  bootstrap-address:
