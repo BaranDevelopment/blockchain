@@ -1,20 +1,18 @@
 
 x-node: &node
-  image: blockchain-p2p:local
+  image: ${COMPOSE_PROJECT_NAME}-game:local
   pull_policy: never
   init: true
   networks: [p2p]
-  volumes:
-    - bootstrap-address:/bootstrap:ro
   entrypoint: ["/bin/bash", "-ec"]
   command:
     - |
       : > /tmp/node.log
       read -r address < /bootstrap/address
-      exec /usr/local/bin/node -listen /ip4/0.0.0.0/tcp/9000 \
+      exec /usr/local/bin/node -listen /ip4/0.0.0.0/tcp/9000 -http :8080 -db /data/chain.db \
         -bootstrap "$$address" 2> >(tee /tmp/node.log >&2)
   healthcheck: &node-healthcheck
-    test: ["CMD", "grep", "-Eq", "connected to [1-9][0-9]* discovered peer", "/tmp/node.log"]
+    test: ["CMD-SHELL", "cli tip >/dev/null && grep -Eq 'connected to [1-9][0-9]* discovered peer' /tmp/node.log"]
     interval: 1s
     timeout: 1s
     retries: 20
@@ -22,7 +20,7 @@ x-node: &node
 services:
   bootstrap:
     build: .
-    image: blockchain-p2p:local
+    image: ${COMPOSE_PROJECT_NAME}-game:local
     pull_policy: build
     init: true
     networks: [p2p]
@@ -45,27 +43,35 @@ services:
 
   node1:
     <<: *node
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["bootstrap-address:/bootstrap:ro", "chain1:/data"]
     depends_on:
       bootstrap:
         condition: service_healthy
     healthcheck:
       <<: *node-healthcheck
-      test: ["CMD", "grep", "-q", "connected to bootstrap peer", "/tmp/node.log"]
+      test: ["CMD-SHELL", "cli tip >/dev/null && grep -q 'connected to bootstrap peer' /tmp/node.log"]
 
   node2:
     <<: *node
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: ["bootstrap-address:/bootstrap:ro", "chain2:/data"]
     depends_on:
       node1:
         condition: service_healthy
 
   node3:
     <<: *node
+    ports: ["127.0.0.1:8082:8080"]
+    volumes: ["bootstrap-address:/bootstrap:ro", "chain3:/data"]
     depends_on:
       node2:
         condition: service_healthy
 
   node4:
     <<: *node
+    ports: ["127.0.0.1:8083:8080"]
+    volumes: ["bootstrap-address:/bootstrap:ro", "chain4:/data"]
     depends_on:
       node3:
         condition: service_healthy
@@ -75,3 +81,7 @@ networks:
 
 volumes:
   bootstrap-address:
+  chain1:
+  chain2:
+  chain3:
+  chain4:
