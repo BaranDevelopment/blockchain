@@ -12,6 +12,7 @@ import (
 )
 
 type Transaction struct {
+	Type      string
 	ID        string
 	From      string
 	To        string
@@ -25,6 +26,7 @@ type Transaction struct {
 
 func NewTransfer(wallet *crypto.Wallet, to, itemID string, amount, nonce uint64) *Transaction {
 	tx := &Transaction{
+		Type: "transfer",
 		From: wallet.Address(), To: to, ItemID: itemID,
 		Amount: amount, Nonce: nonce, PublicKey: wallet.PublicKey(),
 	}
@@ -38,7 +40,7 @@ func (tx Transaction) signingBytes() []byte {
 	tx.ID = ""
 	tx.Signature = nil
 	data, _ := json.Marshal(tx)
-	return append([]byte("game-chain/v1/transfer:"), data...)
+	return append([]byte("game-chain/v1:"), data...)
 }
 
 func (tx Transaction) Hash() string {
@@ -57,6 +59,13 @@ func (s *State) ApplyTransaction(tx *Transaction) error {
 	}
 	if tx.Fee != 0 {
 		return errors.New("fee must be zero")
+	}
+	switch tx.Type {
+	case "grant":
+		return s.applyGrant(tx)
+	case "transfer":
+	default:
+		return errors.New("unknown transaction type")
 	}
 	if tx.From == tx.To || (tx.ItemID == "" && tx.Amount == 0) {
 		return errors.New("self-transfer or empty transfer")

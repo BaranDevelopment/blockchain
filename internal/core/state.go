@@ -21,6 +21,7 @@ type Item struct {
 
 // State хранит состояние одной ветки. Владельца предмета учитываем только в items.
 type State struct {
+	issuer   string
 	accounts map[string]Account
 	items    map[string]Item
 }
@@ -52,7 +53,7 @@ func NewState(accounts map[string]Account, items []Item) (*State, error) {
 }
 
 func (s *State) Clone() *State {
-	return &State{accounts: maps.Clone(s.accounts), items: maps.Clone(s.items)}
+	return &State{issuer: s.issuer, accounts: maps.Clone(s.accounts), items: maps.Clone(s.items)}
 }
 
 func (s *State) Account(address string) (Account, bool) {
