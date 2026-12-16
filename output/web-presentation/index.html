@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Разработка blockchain — презентация</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bg-decor" aria-hidden="true">
+  <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+  <span class="dot d4"></span><span class="dot d5"></span><span class="dot d6"></span>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- 0: ТИТУЛ -->
+  <section class="slide slide--cover" data-title="Титул">
+    <div class="cover">
+      <div class="cover__cubes" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="cube cube--xl"><use href="#cube"/></svg>
+        <svg viewBox="0 0 120 120" class="cube cube--md cube--float1"><use href="#cube"/></svg>
+        <svg viewBox="0 0 120 120" class="cube cube--sm cube--float2"><use href="#cube"/></svg>
+      </div>
+      <p class="eyebrow">Кафедра вычислительных технологий</p>
+      <h1 class="cover__title">Разработка<br><span class="grad">blockchain</span></h1>
+      <p class="cover__subtitle">Учебная децентрализованная сеть обмена игровыми предметами и монетами</p>
+      <div class="authors">
+        <div class="author">
+          <img src="assets/author1.jpg" alt="Придава Александр">
+          <span>Придава Александр</span>
+        </div>
+        <div class="author">
+          <img src="assets/author2.jpg" alt="Эдиджи Эдуард">
+          <span>Эдиджи Эдуард</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1: ЦЕЛЬ ПРОЕКТА -->
+  <section class="slide" data-title="Цель проекта">
+    <h2><span class="badge">1</span>Цель проекта</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li><b>Показать</b>, как независимые узлы проверяют операции и сами согласуют общую историю</li>
+        <li>Учебная сеть на <b>Go 1.27</b>: четыре равноправные ноды и один Bootstrap</li>
+        <li>Игровой сценарий: обмен монетами и предметами между игроками</li>
+        <li>Полный цикл: подпись → очередь → майнинг (PoW) → проверка → выбор ветки</li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 320 220" class="scheme">
+          <g class="flow-step" style="--i:0"><circle cx="40" cy="30" r="22" class="node node--accent"/><text x="40" y="35" class="node-ic">✎</text><text x="40" y="70" class="lbl">Подпись</text></g>
+          <path class="flow-arrow" d="M70,30 H140" marker-end="url(#arrow)"/>
+          <g class="flow-step" style="--i:1"><circle cx="170" cy="30" r="22" class="node"/><text x="170" y="36" class="node-ic">⧉</text><text x="170" y="70" class="lbl">Очередь</text></g>
+          <path class="flow-arrow" d="M192,46 Q210,80 190,100" marker-end="url(#arrow)"/>
+          <g class="flow-step" style="--i:2"><circle cx="170" cy="120" r="22" class="node node--accent"/><text x="170" y="126" class="node-ic">⛏</text><text x="170" y="160" class="lbl">Майнинг</text></g>
+          <path class="flow-arrow" d="M148,120 H78" marker-end="url(#arrow)"/>
+          <g class="flow-step" style="--i:3"><circle cx="50" cy="120" r="22" class="node"/><text x="50" y="126" class="node-ic">✓</text><text x="50" y="160" class="lbl">Проверка</text></g>
+          <path class="flow-arrow" d="M50,142 V180" marker-end="url(#arrow)"/>
+          <g class="flow-step" style="--i:4"><circle cx="50" cy="195" r="0" class="node" style="display:none"/></g>
+          <text x="50" y="205" class="lbl lbl--end">Выбор ветки</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: АРХИТЕКТУРА СЕТИ -->
+  <section class="slide" data-title="Архитектура сети">
+    <h2><span class="badge">2</span>Архитектура сети</h2>
+    <div class="diagram diagram--wide">
+      <svg viewBox="0 0 760 420" class="scheme">
+        <g class="pulse-ring" transform="translate(380,70)"><circle r="34" class="ring"/></g>
+        <rect x="320" y="40" width="120" height="60" rx="16" class="box box--accent"/>
+        <text x="380" y="75" class="box-label">Bootstrap</text>
+
+        <rect x="60" y="180" width="130" height="56" rx="14" class="box"/>
+        <text x="125" y="213" class="box-label">Нода 1</text>
+        <rect x="570" y="180" width="130" height="56" rx="14" class="box"/>
+        <text x="635" y="213" class="box-label">Нода 2</text>
+        <rect x="60" y="300" width="130" height="56" rx="14" class="box"/>
+        <text x="125" y="333" class="box-label">Нода 3</text>
+        <rect x="570" y="300" width="130" height="56" rx="14" class="box"/>
+        <text x="635" y="333" class="box-label">Нода 4</text>
+
+        <path class="link link--dashed" d="M330,95 L160,185"/>
+        <path class="link link--dashed" d="M430,95 L620,185"/>
+        <path class="link link--dashed" d="M330,95 L160,305"/>
+        <path class="link link--dashed" d="M430,95 L620,305"/>
+
+        <path class="link link--mesh" d="M190,208 H570"/>
+        <path class="link link--mesh" d="M190,328 H570"/>
+        <path class="link link--mesh" d="M125,236 V300"/>
+        <path class="link link--mesh" d="M635,236 V300"/>
+
+        <rect x="290" y="200" width="180" height="52" rx="14" class="box box--ghost"/>
+        <text x="380" y="230" class="box-label box-label--sm">CLI / Dashboard</text>
+        <path class="link link--http" d="M290,226 H190"/>
+        <path class="link link--http" d="M380,200 V95"/>
+
+        <g transform="translate(40,390)" class="legend">
+          <line x1="0" y1="0" x2="26" y2="0" class="legend-line link--dashed"/><text x="32" y="4">Bootstrap-связи</text>
+          <line x1="190" y1="0" x2="216" y2="0" class="legend-line link--mesh"/><text x="222" y="4">P2P / GossipSub</text>
+          <line x1="370" y1="0" x2="396" y2="0" class="legend-line link--http"/><text x="402" y="4">HTTP</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3: ТРИ ПРЕДСТАВЛЕНИЯ ДАННЫХ -->
+  <section class="slide" data-title="Три представления данных">
+    <h2><span class="badge">3</span>Три представления данных ноды</h2>
+    <div class="cards cards--3">
+      <div class="card"><h3>Ledger</h3><p>Блоки по хешу, вершина <code>tip</code></p><span class="tag">выбор ветки</span></div>
+      <div class="card"><h3>State</h3><p>Аккаунты, предметы</p><span class="tag">быстрая проверка</span></div>
+      <div class="card"><h3>Mempool</h3><p>Очередь + pending-состояние</p><span class="tag">поиск конфликтов</span></div>
+      <div class="card"><h3>Store</h3><p>Журнал блоков (bbolt)</p><span class="tag">восстановление</span></div>
+      <div class="card"><h3>Node</h3><p>Реестр + очередь + хранилище</p><span class="tag">согласование</span></div>
+      <div class="card card--ghost"><h3>Итог</h3><p>Пять компонентов одной ноды работают согласованно под одним мьютексом</p></div>
+    </div>
+  </section>
+
+  <!-- 4: ПУТЬ ОДНОЙ ТРАНЗАКЦИИ -->
+  <section class="slide" data-title="Путь транзакции">
+    <h2><span class="badge">4</span>Путь одной транзакции</h2>
+    <div class="timeline">
+      <div class="tstep"><span class="tnum">1</span><div><b>Приём</b><p>HTTP или GossipSub → Node.Submit</p></div></div>
+      <div class="tstep"><span class="tnum">2</span><div><b>Очередь</b><p>Mempool.Add, лимит 1000 операций</p></div></div>
+      <div class="tstep"><span class="tnum">3</span><div><b>Сборка</b><p>До 100 транзакций в блок</p></div></div>
+      <div class="tstep"><span class="tnum">4</span><div><b>Майнинг</b><p>Подбор Nonce для префикса «0000»</p></div></div>
+      <div class="tstep"><span class="tnum">5</span><div><b>Проверка</b><p>Свой и чужой блок проходят Ledger.Accept</p></div></div>
+      <div class="tstep"><span class="tnum">6</span><div><b>Выбор ветки</b><p>При смене вершины очередь пересобирается</p></div></div>
+    </div>
+  </section>
+
+  <!-- 5: МОДЕЛЬ ДАННЫХ -->
+  <section class="slide" data-title="Модель данных">
+    <h2><span class="badge">5</span>Модель данных: аккаунты и предметы</h2>
+    <div class="diagram diagram--wide">
+      <svg viewBox="0 0 760 300" class="scheme">
+        <rect x="40" y="40" width="190" height="70" rx="14" class="box"/>
+        <text x="135" y="70" class="box-label">Wallet</text>
+        <text x="135" y="92" class="box-label box-label--sm">ключ Ed25519</text>
+
+        <rect x="40" y="150" width="190" height="70" rx="14" class="box box--accent"/>
+        <text x="135" y="180" class="box-label">Account</text>
+        <text x="135" y="202" class="box-label box-label--sm">Balance, Nonce</text>
+
+        <rect x="285" y="95" width="190" height="70" rx="14" class="box"/>
+        <text x="380" y="125" class="box-label">Item</text>
+        <text x="380" y="147" class="box-label box-label--sm">владелец = адрес</text>
+
+        <rect x="530" y="40" width="190" height="70" rx="14" class="box box--accent"/>
+        <text x="625" y="70" class="box-label">Transaction</text>
+        <text x="625" y="92" class="box-label box-label--sm">подписанная команда</text>
+
+        <rect x="530" y="150" width="190" height="70" rx="14" class="box"/>
+        <text x="625" y="180" class="box-label">Block</text>
+        <text x="625" y="202" class="box-label box-label--sm">заголовок + tx[]</text>
+
+        <path class="link link--mesh" d="M230,75 Q260,75 285,110" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M230,185 Q260,185 285,150" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M475,120 Q500,100 530,80" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M475,145 Q500,165 530,185" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M625,110 V150" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 6: БИЗНЕС-ПРАВИЛО ПЕРЕВОДА -->
+  <section class="slide" data-title="Бизнес-правило">
+    <h2><span class="badge">6</span>Бизнес-правило перевода</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li>Монеты, предмет или оба актива — <b>одной операцией</b></li>
+        <li>Всё идёт в одну сторону, <code>Fee = 0</code></li>
+        <li>Пример: <code>send Bob --item item-001 --amount 25</code></li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 320 180" class="scheme">
+          <circle cx="60" cy="90" r="34" class="node node--accent"/><text x="60" y="96" class="node-ic">A</text>
+          <text x="60" y="140" class="lbl">Alice · 1000 / 0</text>
+          <path class="flow-arrow flow-arrow--thick" d="M100,80 H220" marker-end="url(#arrow)"/>
+          <text x="160" y="70" class="lbl lbl--mid">25 монет + предмет</text>
+          <circle cx="260" cy="90" r="34" class="node"/><text x="260" y="96" class="node-ic">B</text>
+          <text x="260" y="140" class="lbl">Bob · 1025 / 0</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7: ПОДПИСЬ ТРАНЗАКЦИИ -->
+  <section class="slide" data-title="Подпись транзакции">
+    <h2><span class="badge">7</span>Подпись транзакции</h2>
+    <div class="split">
+      <div class="diagram">
+        <svg viewBox="0 0 320 240" class="scheme">
+          <rect x="20" y="20" width="280" height="44" rx="12" class="box box--ghost"/>
+          <text x="160" y="47" class="box-label box-label--sm">Адрес = hex(SHA-256(pubkey))</text>
+          <path class="flow-arrow" d="M160,64 V94" marker-end="url(#arrow)"/>
+          <rect x="20" y="96" width="280" height="44" rx="12" class="box"/>
+          <text x="160" y="123" class="box-label box-label--sm">Подпись Ed25519 локально</text>
+          <path class="flow-arrow" d="M160,140 V170" marker-end="url(#arrow)"/>
+          <rect x="20" y="172" width="280" height="44" rx="12" class="box box--accent"/>
+          <text x="160" y="199" class="box-label box-label--sm">ID = hash(подписанного тела)</text>
+        </svg>
+      </div>
+      <ul class="bullets">
+        <li>Нода вычисляет адрес из <b>публичного ключа</b> и сравнивает с <code>From</code></li>
+        <li>Это исключает подпись чужим ключом от чужого имени</li>
+        <li>Изменение суммы меняет ID, но старая подпись уже не пройдёт проверку</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8: PoW: ИДЕЯ -->
+  <section class="slide" data-title="PoW: идея">
+    <h2><span class="badge">8</span>Proof-of-Work: идея</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li>Майнер подбирает <code>Nonce</code> в заголовке блока</li>
+        <li>Условие: SHA-256 начинается с «<code>0000</code>»</li>
+        <li>Сложность фиксирована — <b>4</b></li>
+        <li>Проверка другой нодой — один пересчёт хеша</li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 320 200" class="scheme">
+          <rect x="30" y="20" width="260" height="50" rx="12" class="box"/>
+          <text x="160" y="50" class="box-label box-label--sm">Nonce = 88552 → хеш без «0000»</text>
+          <rect x="30" y="90" width="260" height="50" rx="12" class="box box--accent pow-win"/>
+          <text x="160" y="120" class="box-label box-label--sm">Nonce = 88553 → 0000a0bc…</text>
+          <text x="160" y="170" class="lbl">✓ Блок найден</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9: PoW: ВЕРОЯТНОСТИ -->
+  <section class="slide" data-title="PoW: вероятности">
+    <h2><span class="badge">9</span>PoW: вероятности и пример</h2>
+    <div class="cards cards--3">
+      <div class="card"><h3>1 / 65 536</h3><p>Вероятность успеха одной попытки</p></div>
+      <div class="card card--accent"><h3>≈ 65 536</h3><p>Среднее число попыток до успеха</p></div>
+      <div class="card"><h3>≥ 4 нуля</h3><p>Условие подходит, если нулей больше минимума</p></div>
+    </div>
+  </section>
+
+  <!-- 10: ДЕРЕВО МЕРКЛА -->
+  <section class="slide" data-title="Дерево Меркла">
+    <h2><span class="badge">10</span>Дерево Меркла</h2>
+    <div class="diagram diagram--wide">
+      <svg viewBox="0 0 640 260" class="scheme">
+        <rect x="255" y="20" width="130" height="50" rx="12" class="box box--accent"/>
+        <text x="320" y="50" class="box-label box-label--sm">Root = H(AB+CC)</text>
+
+        <rect x="110" y="110" width="130" height="50" rx="12" class="box"/>
+        <text x="175" y="140" class="box-label box-label--sm">AB = H(a+b)</text>
+        <rect x="400" y="110" width="130" height="50" rx="12" class="box"/>
+        <text x="465" y="140" class="box-label box-label--sm">CC = H(c+c)</text>
+
+        <path class="link link--mesh" d="M300,70 L190,110" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M340,70 L450,110" marker-end="url(#arrow)"/>
+
+        <rect x="30" y="200" width="90" height="46" rx="10" class="box box--ghost"/><text x="75" y="228" class="box-label box-label--sm">a</text>
+        <rect x="150" y="200" width="90" height="46" rx="10" class="box box--ghost"/><text x="195" y="228" class="box-label box-label--sm">b</text>
+        <rect x="400" y="200" width="90" height="46" rx="10" class="box box--ghost"/><text x="445" y="228" class="box-label box-label--sm">c</text>
+        <rect x="520" y="200" width="110" height="46" rx="10" class="box box--ghost box--muted"/><text x="575" y="228" class="box-label box-label--sm">копия c</text>
+
+        <path class="link link--mesh" d="M160,160 L75,200" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M190,160 L195,200" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M450,160 L445,200" marker-end="url(#arrow)"/>
+        <path class="link link--mesh" d="M480,160 L575,200" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+    <p class="note">Нечётный узел дублируется на уровне. Изменение одной транзакции меняет весь путь до корня.</p>
+  </section>
+
+  <!-- 11: ПРОВЕРКИ БЛОКА -->
+  <section class="slide" data-title="Проверки блока">
+    <h2><span class="badge">11</span>Какие проверки проходит блок</h2>
+    <div class="cards cards--2">
+      <div class="card"><h3>Ledger.Accept</h3><p>Хеш новый, родитель найден</p></div>
+      <div class="card"><h3>Block.Validate</h3><p>Высота, время, сложность 4, префикс 0000</p></div>
+      <div class="card"><h3>Тело блока</h3><p>1–100 транзакций, корень Меркла совпадает</p></div>
+      <div class="card"><h3>applyTransactions</h3><p>Операции на копии состояния родителя</p></div>
+      <div class="card card--accent full"><h3>Store.Save</h3><p>Запись в bbolt — до изменения реестра в памяти</p></div>
+    </div>
+  </section>
+
+  <!-- 12: КОНКУРИРУЮЩИЕ ВЕТКИ -->
+  <section class="slide" data-title="Конкурирующие ветки">
+    <h2><span class="badge">12</span>Конкурирующие ветки</h2>
+    <div class="diagram diagram--wide">
+      <svg viewBox="0 0 700 220" class="scheme">
+        <g class="chain">
+          <circle cx="40" cy="60" r="20" class="node node--ghost"/><text x="40" y="66" class="node-ic node-ic--sm">G</text>
+          <path class="link link--chain" d="M60,60 H110"/>
+          <circle cx="130" cy="60" r="20" class="node"/><text x="130" y="66" class="node-ic node-ic--sm">A</text>
+          <path class="link link--chain" d="M150,60 H200"/>
+          <circle cx="220" cy="60" r="20" class="node"/><text x="220" y="66" class="node-ic node-ic--sm">B</text>
+          <path class="link link--chain" d="M240,60 H290"/>
+          <circle cx="310" cy="60" r="20" class="node node--dim"/><text x="310" y="66" class="node-ic node-ic--sm">C</text>
+          <path class="link link--chain link--dim" d="M330,60 H380"/>
+          <circle cx="400" cy="60" r="20" class="node node--dim"/><text x="400" y="66" class="node-ic node-ic--sm">D</text>
+          <text x="400" y="30" class="lbl">прежняя вершина</text>
+        </g>
+        <g class="chain">
+          <path class="link link--chain" d="M220,78 Q260,110 290,140"/>
+          <circle cx="310" cy="150" r="20" class="node node--accent"/><text x="310" y="156" class="node-ic node-ic--sm">X</text>
+          <path class="link link--chain" d="M330,150 H380"/>
+          <circle cx="400" cy="150" r="20" class="node node--accent"/><text x="400" y="156" class="node-ic node-ic--sm">Y</text>
+          <path class="link link--chain" d="M420,150 H470"/>
+          <circle cx="490" cy="150" r="20" class="node node--accent pow-win"/><text x="490" y="156" class="node-ic node-ic--sm">Z</text>
+          <text x="490" y="190" class="lbl">новая вершина — побеждает</text>
+        </g>
+      </svg>
+    </div>
+    <p class="note">Better: больше высота — лучше; при равенстве выигрывает меньший хеш вершины.</p>
+  </section>
+
+  <!-- 13: P2P RANDOM MESH -->
+  <section class="slide" data-title="P2P: Random Mesh">
+    <h2><span class="badge">13</span>P2P: Random Mesh</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li>Bootstrap знакомит ноду со случайным списком пиров</li>
+        <li>Цель каждой ноды — <b>два соседа</b></li>
+        <li>Проверка связей каждые 3 секунды</li>
+        <li>4 ноды → 4 прямых связи (вместо 6 у Full Mesh)</li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 300 260" class="scheme">
+          <circle cx="150" cy="40" r="22" class="node node--accent"/><text x="150" y="46" class="node-ic node-ic--sm">BS</text>
+          <circle cx="50" cy="140" r="22" class="node"/><text x="50" y="146" class="node-ic node-ic--sm">1</text>
+          <circle cx="250" cy="140" r="22" class="node"/><text x="250" y="146" class="node-ic node-ic--sm">2</text>
+          <circle cx="50" cy="230" r="22" class="node"/><text x="50" y="236" class="node-ic node-ic--sm">3</text>
+          <circle cx="250" cy="230" r="22" class="node"/><text x="250" y="236" class="node-ic node-ic--sm">4</text>
+          <path class="link link--dashed" d="M138,55 L62,122"/>
+          <path class="link link--dashed" d="M162,55 L238,122"/>
+          <path class="link link--mesh" d="M72,140 H228"/>
+          <path class="link link--mesh" d="M72,230 H228"/>
+          <path class="link link--mesh" d="M50,162 V208"/>
+          <path class="link link--mesh" d="M250,162 V208"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14: GOSSIP И СИНХРОНИЗАЦИЯ -->
+  <section class="slide" data-title="Gossip и синхронизация">
+    <h2><span class="badge">14</span>Gossip и синхронизация</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li>GossipSub: темы <code>tx</code> и <code>block</code></li>
+        <li>Нода не доверяет соседу — проверяет сама</li>
+        <li>Sync каждые 2 с или по сигналу <code>syncNow</code></li>
+        <li>Бинарный поиск общего предка, до 128 блоков за проход</li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 300 200" class="scheme">
+          <circle cx="60" cy="100" r="26" class="node"/><text x="60" y="106" class="node-ic node-ic--sm">N1</text>
+          <circle cx="240" cy="100" r="26" class="node node--accent"/><text x="240" y="106" class="node-ic node-ic--sm">N2</text>
+          <path class="flow-arrow gossip-pulse" d="M90,90 H210" marker-end="url(#arrow)"/>
+          <text x="150" y="80" class="lbl lbl--mid">gossip tx/block</text>
+          <path class="flow-arrow" d="M210,115 H90" marker-end="url(#arrow)"/>
+          <text x="150" y="140" class="lbl lbl--mid">sync: запрос по высоте</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15: ВЕБ-ПАНЕЛЬ И CLI -->
+  <section class="slide" data-title="Веб-панель и CLI">
+    <h2><span class="badge">15</span>Веб-панель и CLI</h2>
+    <div class="cards cards--2">
+      <div class="card"><h3>Dashboard · 127.0.0.1:8090</h3><p>Карта сети, игроки, очередь, блоки</p></div>
+      <div class="card"><h3>Карта связей</h3><p>Сплошная линия — P2P, пунктир — Bootstrap</p></div>
+      <div class="card"><h3>+ Добавить игрока</h3><p>Создаёт кошелёк и подписывает выдачу</p></div>
+      <div class="card card--accent"><h3>Интерактивный CLI</h3><p>status, balance, send, history — один кошелёк на сессию</p></div>
+    </div>
+  </section>
+
+  <!-- 16: GRANT -->
+  <section class="slide" data-title="Новый игрок (grant)">
+    <h2><span class="badge">16</span>Новый игрок и выдача (grant)</h2>
+    <div class="diagram diagram--wide">
+      <svg viewBox="0 0 700 170" class="scheme">
+        <circle cx="60" cy="85" r="30" class="node"/><text x="60" y="91" class="node-ic">+</text>
+        <text x="60" y="135" class="lbl">Новый кошелёк</text>
+        <path class="flow-arrow flow-arrow--thick" d="M94,85 H210" marker-end="url(#arrow)"/>
+        <text x="150" y="70" class="lbl lbl--mid">grant</text>
+        <rect x="220" y="55" width="160" height="60" rx="14" class="box box--accent"/>
+        <text x="300" y="80" class="box-label box-label--sm">Admin.wallet</text>
+        <text x="300" y="100" class="box-label box-label--sm">From == issuer</text>
+        <path class="flow-arrow flow-arrow--thick" d="M384,85 H500" marker-end="url(#arrow)"/>
+        <circle cx="540" cy="85" r="30" class="node node--accent pow-win"/><text x="540" y="78" class="node-ic">100</text><text x="540" y="96" class="node-ic node-ic--sm">+меч</text>
+        <text x="540" y="135" class="lbl">Starter-набор</text>
+      </svg>
+    </div>
+    <p class="note">Один адрес получает набор один раз: после N выдач в сети — 3000+100·N монет и 3+N предметов.</p>
+  </section>
+
+  <!-- 17: ДЕЦЕНТРАЛИЗАЦИЯ -->
+  <section class="slide" data-title="Децентрализация">
+    <h2><span class="badge">17</span>Децентрализация: что централизовано, а что нет</h2>
+    <div class="cards cards--2">
+      <div class="card card--accent"><h3>Распределено</h3><p>Проверка блоков — на каждой ноде</p></div>
+      <div class="card"><h3>Централизовано</h3><p>Bootstrap знакомит пиров, admin подписывает выдачу</p></div>
+      <div class="card"><h3>Границы власти</h3><p>Ни один из них не утвердит неверный блок</p></div>
+      <div class="card"><h3>Ключ admin</h3><p>Даёт право выдавать наборы, но не переводы чужих средств</p></div>
+    </div>
+  </section>
+
+  <!-- 18: ПРОВЕРКИ И ТЕСТЫ -->
+  <section class="slide" data-title="Проверки и тесты">
+    <h2><span class="badge">18</span>Проверки и тесты</h2>
+    <div class="timeline timeline--compact">
+      <div class="tstep"><span class="tnum">go</span><div><b>go test -race ./...</b><p>Проверка гонок данных</p></div></div>
+      <div class="tstep"><span class="tnum">go</span><div><b>go vet ./...</b><p>Статический анализ</p></div></div>
+      <div class="tstep"><span class="tnum">∫</span><div><b>tests/integration</b><p>Две ноды, конфликтующие переводы, более длинная ветка</p></div></div>
+    </div>
+  </section>
+
+  <!-- 19: ОГРАНИЧЕНИЯ И РАЗВИТИЕ -->
+  <section class="slide" data-title="Ограничения и развитие">
+    <h2><span class="badge">19</span>Ограничения и развитие</h2>
+    <div class="split">
+      <ul class="bullets">
+        <li>Сложность PoW намеренно низкая — учебная демонстрация</li>
+        <li>Длинная боковая ветка воспроизводится от Genesis — дорого</li>
+        <li>Нет наград и комиссий — не экономическая модель</li>
+        <li>Два соседа на ноду не гарантируют связность при росте сети</li>
+      </ul>
+      <div class="diagram">
+        <svg viewBox="0 0 280 160" class="scheme">
+          <rect x="20" y="20" width="240" height="40" rx="10" class="box box--ghost"/>
+          <text x="140" y="45" class="box-label box-label--sm">Индексы и снимки состояния</text>
+          <rect x="20" y="70" width="240" height="40" rx="10" class="box box--ghost"/>
+          <text x="140" y="95" class="box-label box-label--sm">Динамическая сложность</text>
+          <rect x="20" y="120" width="240" height="30" rx="10" class="box box--ghost box--muted"/>
+          <text x="140" y="140" class="box-label box-label--sm">Возможное развитие</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Навигация -->
+<header class="topbar">
+  <img class="logo" src="assets/logo.jpg" alt="logo">
+  <span class="topbar__title">Разработка blockchain</span>
+  <span class="topbar__counter"><span id="curNum">1</span> / <span id="totalNum">20</span></span>
+</header>
+
+<nav class="navbar">
+  <button class="nav-btn" id="prevBtn" aria-label="Предыдущий слайд">
+    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="Следующий слайд">
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</nav>
+
+<div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+
+<!-- SVG defs -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" class="arrow-head"/>
+    </marker>
+    <symbol id="cube" viewBox="0 0 120 120">
+      <polygon points="60,6 110,32 110,88 60,114 10,88 10,32" class="cube-face cube-face--main"/>
+      <polygon points="60,6 110,32 60,58 10,32" class="cube-face cube-face--top"/>
+      <polygon points="60,58 110,32 110,88 60,114" class="cube-face cube-face--side"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="script.js"></script>
+</body>
+</html>
