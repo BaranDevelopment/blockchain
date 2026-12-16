@@ -210,15 +210,49 @@ h2{
 /* ---------- gradient defs fallback ---------- */
 svg{--_g:1}
 
+.lead{font-size:clamp(28px,3.4vw,60px);font-weight:800;max-width:24em;margin:auto 0 0}
+.slide:not(.slide--cover){justify-content:safe center;overflow-y:auto;padding-bottom:100px}
+.slide:not(.slide--cover)>:is(.cards,.flow,.split,.fork){flex:0 0 auto;margin:auto 0}
+.flow{display:flex;align-items:center;gap:clamp(12px,2vw,40px)}
+.flow .card{flex:1;min-width:0}
+.bridge{text-align:center;color:var(--ink-dim);font-weight:600}
+.bridge span{display:block;color:var(--accent-blue);font-size:38px;line-height:1}
+.card h3{font-size:clamp(20px,1.8vw,32px)}
+.card strong{display:block;margin-bottom:12px;font-size:clamp(26px,2.4vw,42px)}
+.card p,.note,.bullets{font-size:clamp(18px,1.5vw,28px)}
+.attempt{font:clamp(18px,1.85vw,34px) monospace}
+.attempt b{color:#d698ff}
+.fork .scheme{max-width:1150px;max-height:40vh}
+.fork .lbl{font-size:15px}
+.fork .box-label{font-size:18px}
+.demo{color:var(--ink);font-size:20px;text-decoration:none}
+
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
   .slide{padding:84px 36px 64px}
-  .split{grid-template-columns:1fr;gap:28px}
+  .split{gap:28px}
   .cover__title{font-size:52px}
-  .cards--3{grid-template-columns:1fr 1fr}
+  .cube--xl{width:110px;top:0}
+  .card{padding:18px}
 }
-@media (max-width:680px){
-  .cards--2,.cards--3{grid-template-columns:1fr}
+@media (max-width:800px){
+  .cards--2,.cards--3,.split{grid-template-columns:1fr}
+  .flow{flex-direction:column;align-items:stretch}
+  .bridge span{display:inline-block;transform:rotate(90deg)}
+  .slide{padding:74px 20px 82px;gap:12px}
+  .cards{gap:12px}
+  .card{padding:13px 16px}
+  .card h3,.card strong{margin-bottom:5px}
+  .card p,.note,.bullets{font-size:16px}
+  .note,h2{margin:0}
+  .bridge span{font-size:24px}
+  .eyebrow{margin:0;font-size:11px;letter-spacing:1px}
+  .cover__cubes{inset:-40px 0 auto}
+  .cube--xl{width:64px;right:0}
+  .cube--sm{right:0;top:60px;width:28px}
+  .cube--md{width:36px;left:0;top:30px}
+  .authors{gap:12px}
+  .topbar{padding:14px}
   h2{font-size:26px}
   .cover__title{font-size:38px}
 }
