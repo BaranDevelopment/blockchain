@@ -49,43 +49,115 @@
     </div>
   </section>
 
-  <section class="slide" data-title="Игровые активы">
-    <h2><span class="badge">2</span>Что принадлежит игроку?</h2>
-    <div class="cards cards--3">
-      <div class="card"><h3>Alice</h3><strong>1 000 монет</strong><p>Меч · item-001</p></div>
-      <div class="card"><h3>Bob</h3><strong>1 000 монет</strong><p>Щит · item-002</p></div>
-      <div class="card"><h3>Charlie</h3><strong>1 000 монет</strong><p>Посох · item-003</p></div>
-      <div class="card full card--accent"><h3>Новый игрок</h3><p>Эмитент подписывает выдачу → 100 монет и стартовый меч. Один раз на адрес.</p></div>
+  <section class="slide" data-title="Игроки и активы">
+    <h2><span class="badge">2</span>Предметная область: игроки и активы</h2>
+    <div class="cards cards--2 tiles">
+      <div class="card">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <path class="tint" d="M22 33Q22 26 30 24L81 12V32M22 33H92Q98 33 98 39V76Q98 82 92 82H30Q22 82 22 74Z"/>
+          <path class="highlight" d="M102 47H82a10 10 0 0 0 0 20h20Z"/><circle cx="83" cy="57" r="2"/>
+          <circle cx="46" cy="51" r="6"/><path d="M34 69q12-19 24 0"/>
+        </svg>
+        <div><h3>Игрок</h3><p>Кошелёк и ключ подписи</p></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <g class="tint">
+            <path d="M16 30v40a23 9 0 0 0 46 0V30Z"/><ellipse cx="39" cy="30" rx="23" ry="9"/>
+            <path d="M16 43a23 9 0 0 0 46 0M16 56a23 9 0 0 0 46 0"/>
+          </g>
+          <use href="#coin" transform="translate(78 54) scale(1.35)"/>
+        </svg>
+        <div><h3>Монеты</h3><p>Баланс аккаунта</p></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <use href="#item" transform="translate(58 48) scale(1.9)"/>
+          <path class="highlight" d="M26 16v16m-8-8h16m56 31v12m-6-6h12"/>
+        </svg>
+        <div><h3>Предмет</h3><p>Уникальный ID · один владелец</p></div>
+      </div>
+      <div class="card card--accent">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <rect class="tint" x="26" y="39" width="68" height="44" rx="5"/>
+          <rect class="tint" x="20" y="29" width="80" height="15" rx="4"/>
+          <path class="highlight" d="M53 29h14v54H53ZM60 29C32 31 30 11 42 11Q53 11 60 29C88 31 90 11 78 11Q67 11 60 29"/>
+        </svg>
+        <div><h3>Эмитент</h3><p>100 монет + меч<br>Один раз на адрес</p></div>
+      </div>
     </div>
-    <p class="note">У каждого предмета свой ID и один владелец.</p>
   </section>
 
-  <section class="slide" data-title="Перевод">
-    <h2><span class="badge">3</span>Меч и 10 монет — одним переводом</h2>
-    <div class="flow">
-      <div class="card"><h3>Alice</h3><strong>1 000 → 990</strong><p>Отдаёт меч</p></div>
-      <div class="bridge">item-001 + 10<span>⟶</span></div>
-      <div class="card card--accent"><h3>Bob</h3><strong>1 000 → 1 010</strong><p>Получает меч</p></div>
+  <section class="slide" data-title="Правила перевода">
+    <figure class="screen" hidden>
+      <figcaption>Перевод через веб-панель</figcaption>
+      <img src="assets/screens/перевод.png" alt="Форма перевода 25 монет от Alice">
+    </figure>
+    <h2><span class="badge">3</span>Бизнес-правила перевода</h2>
+    <div class="cards cards--2 tiles">
+      <div class="card">
+        <svg viewBox="0 0 120 96" role="img" aria-label="Alice передаёт монеты и меч Bob">
+          <use href="#coin" transform="translate(36 24) scale(.8)"/>
+          <use href="#item" transform="translate(81 24) scale(.85)"/>
+          <circle class="tint" cx="21" cy="68" r="17"/><circle class="tint" cx="99" cy="68" r="17"/>
+          <text x="21" y="75">A</text><text x="99" y="75">B</text><path d="M45 68h30m-8-8 8 8-8 8"/>
+        </svg>
+        <div><h3>Допустимые переводы</h3><p>Монеты, предмет или оба актива</p></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <use href="#item" transform="translate(43 48) scale(1.6)"/>
+          <path class="check" d="M78 48l9 9 20-20"/>
+        </svg>
+        <div><h3>Право собственности</h3><p>Только свои предметы</p></div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 120 96" role="img" aria-label="Сумма перевода не больше баланса кошелька">
+          <use href="#coin" transform="translate(21 48) scale(.85)"/>
+          <path d="M65 36 48 46 65 55M48 62H65"/>
+          <path class="tint" d="M76 37V32L108 24V37M76 37H116V69H76Z"/>
+          <path class="highlight" d="M118 47H107a6 6 0 0 0 0 12h11Z"/>
+        </svg>
+        <div><h3>Достаточность средств</h3><p>Сумма не превышает баланс</p></div>
+      </div>
+      <div class="card card--accent">
+        <svg viewBox="0 0 120 96" role="img" aria-label="Монеты и меч передаются только вместе в рамках одной операции">
+          <rect class="tint" x="6" y="9" width="108" height="54" rx="12"/>
+          <use href="#coin" transform="translate(35 36) scale(.85)"/>
+          <use href="#item" transform="translate(84 36) scale(.85)"/>
+          <path d="M19 80h82m-9-9 9 9-9 9"/>
+        </svg>
+        <div><h3>Атомарность</h3><p>Всё или ничего</p></div>
+      </div>
     </div>
-    <ul class="bullets">
-      <li>Можно отправить только монеты, только предмет или оба актива.</li>
-      <li>Если меч не принадлежит Alice, монеты тоже не спишутся.</li>
-    </ul>
   </section>
 
   <section class="slide" data-title="Random Mesh">
+    <figure class="screen" hidden>
+      <figcaption>Топология сети</figcaption>
+      <img src="assets/screens/скрин панельки.png" alt="Веб-панель с четырьмя нодами, Bootstrap и списком игроков">
+    </figure>
     <h2><span class="badge">4</span>P2P-сеть · Random Mesh</h2>
     <div class="split">
-      <svg viewBox="0 0 490 330" class="scheme" role="img" aria-label="Клиент подключён к первой ноде. Четыре ноды образуют цикл, каждая связана с Bootstrap.">
+      <svg viewBox="0 0 490 330" class="scheme mesh" role="img" aria-label="Четыре ноды находят друг друга через Bootstrap. У каждой появляются два прямых соседа. Клиент подключается к первой ноде.">
+        <g class="mesh-client">
         <path class="link link--http" d="M245 28H80V75"/>
         <rect class="box box--ghost" x="170" y="6" width="150" height="44" rx="12"/>
         <text class="box-label" x="245" y="34">Клиент</text><text class="lbl" x="119" y="20">HTTP</text>
-        <path class="link link--mesh" d="M145 100H345 M145 285H345 M80 125V260 M410 125V260"/>
+        </g>
+        <g class="mesh-round">
+        <g class="link link--mesh">
+          <path pathLength="1" d="M145 100H345"/>
+          <path pathLength="1" d="M410 125V260"/>
+          <path pathLength="1" d="M80 125V260"/>
+          <path pathLength="1" d="M345 285H145"/>
+        </g>
         <path class="link link--dashed" d="M135 125L195 170 M355 125L295 170 M135 260L195 215 M355 260L295 215"/>
         <rect class="box" x="15" y="75" width="130" height="50" rx="14"/><text class="box-label" x="80" y="106">Нода 1</text>
         <rect class="box" x="345" y="75" width="130" height="50" rx="14"/><text class="box-label" x="410" y="106">Нода 2</text>
         <rect class="box" x="15" y="260" width="130" height="50" rx="14"/><text class="box-label" x="80" y="291">Нода 3</text>
         <rect class="box" x="345" y="260" width="130" height="50" rx="14"/><text class="box-label" x="410" y="291">Нода 4</text>
+        </g>
         <rect class="box box--accent" x="175" y="170" width="140" height="45" rx="14"/><text class="box-label" x="245" y="198">Bootstrap</text>
       </svg>
       <ul class="bullets">
@@ -98,6 +170,10 @@
   </section>
 
   <section class="slide" data-title="Путь транзакции">
+    <figure class="screen" hidden>
+      <figcaption>Консольный клиент Alice</figcaption>
+      <img src="assets/screens/клиент консольный.png" alt="Сеанс Alice в CLI: баланс и команды клиента">
+    </figure>
     <h2><span class="badge">5</span>Как перевод попадает к майнерам</h2>
     <div class="flow">
       <div class="card"><h3>Кошелёк Alice</h3><p>Подпись Ed25519<br>Номер перевода: 0</p></div>
@@ -110,48 +186,54 @@
   </section>
 
   <section class="slide" data-title="Сборка блока">
-    <h2><span class="badge">6</span>Что нода собирает в блок</h2>
-    <div class="split">
-      <div class="cards">
-        <div class="card card--accent"><h3>Заголовок блока №1</h3><p>Хеш Genesis · корень Меркла<br>Время · высота · сложность · Nonce</p></div>
-        <div class="card"><h3>Транзакции</h3><p>Alice → Bob · меч и 10 монет</p></div>
+    <figure class="screen" hidden>
+      <figcaption>Блок №5 · Выдача стартового набора</figcaption>
+      <img src="assets/screens/скрин состояния блока.png" alt="Блок №5 в панели: хеш, родитель, Nonce 109641 и транзакция выдачи">
+    </figure>
+    <h2><span class="badge">6</span>Структура блока</h2>
+    <div class="block-layout">
+      <div class="card card--accent">
+        <h3>Заголовок · Header</h3>
+        <dl class="fields">
+          <div><dt>PrevHash</dt><dd>Хеш родителя</dd></div>
+          <div><dt>MerkleRoot</dt><dd>Корень Меркла</dd></div>
+          <div><dt>Timestamp</dt><dd>Время создания</dd></div>
+          <div><dt>Nonce</dt><dd>Число для подбора</dd></div>
+          <div><dt>Difficulty</dt><dd>Сложность PoW</dd></div>
+          <div><dt>Height</dt><dd>Высота блока</dd></div>
+        </dl>
       </div>
-      <ul class="bullets">
-        <li>От 1 до 100 операций в порядке очереди</li>
-        <li>Хеш родителя связывает блок с цепочкой</li>
-        <li>Пустая очередь — майнер ждёт</li>
-      </ul>
+      <div class="block-parts">
+        <div class="card"><h3>Тело · Transactions</h3><p>1–100 транзакций из очереди</p></div>
+        <div class="card"><h3>Хеш блока · Hash</h3><p>SHA-256 от заголовка</p></div>
+      </div>
     </div>
   </section>
 
   <section class="slide" data-title="Хеш блока">
-    <h2><span class="badge">7</span>Как хеш блока связан с переводами</h2>
-    <div class="flow">
-      <div class="card"><h3>Транзакции</h3><p>Хеш каждой операции</p></div>
-      <div class="bridge">Дерево Меркла<span>→</span></div>
-      <div class="card card--accent"><h3>Заголовок</h3><p>Включает MerkleRoot</p></div>
-      <div class="bridge">SHA-256<span>→</span></div>
-      <div class="card"><h3>Хеш блока</h3><p>64 hex-символа</p></div>
+    <h2><span class="badge">7</span>Как вычисляется хеш блока</h2>
+    <div class="hash-flow">
+      <div class="card"><h3>Хеши транзакций</h3><p>SHA-256 каждой подписанной операции</p></div>
+      <div class="hash-arrow">Дерево Меркла</div>
+      <div class="card"><h3>Корень Меркла</h3><p>Записываем в поле MerkleRoot</p></div>
+      <div class="hash-arrow">Все 6 полей заголовка → JSON</div>
+      <div class="card card--accent"><h3>SHA-256 заголовка</h3><p>Хеш блока · 64 символа</p></div>
     </div>
-    <p class="note">Корень Меркла считаем один раз. При подборе Nonce хешируем только заголовок в JSON.</p>
   </section>
 
   <section class="slide" data-title="Proof-of-Work">
-    <h2><span class="badge">8</span>Proof-of-Work · ищем префикс 0000</h2>
-    <div class="split">
-      <div>
-        <p class="eyebrow">Заголовок Genesis</p>
-        <div class="cards">
-          <div class="card attempt">88552 → 621d227f651d…</div>
-          <div class="card attempt card--accent pow-win">88553 → <b>0000</b>a0bc6a92…</div>
-        </div>
+    <h2><span class="badge">8</span>Proof-of-Work · каждая нода — майнер</h2>
+    <div class="mining">
+      <p>Меняем <b>Nonce</b> → считаем SHA-256 → ищем хеш с <strong>0000</strong> в начале</p>
+      <div class="miners">
+        <div class="card"><h3>Нода 1</h3><p>Nonce <span>86321</span></p><code>50bac624a3978b…</code></div>
+        <div class="card winner"><h3>Нода 2</h3><p>Nonce <span>109641</span></p><code><b>0000</b>264e1a8113…</code></div>
+        <div class="card"><h3>Нода 3</h3><p>Nonce <span>99204</span></p><code>daacbc605462c1…</code></div>
+        <div class="card"><h3>Нода 4</h3><p>Nonce <span>72108</span></p><code>90d10570e58736…</code></div>
       </div>
-      <ul class="bullets">
-        <li>Майнер меняет <b>Nonce заголовка</b></li>
-        <li>В среднем <b>65 536</b> попыток</li>
-        <li>Проверка PoW — <b>один</b> расчёт SHA-256</li>
-      </ul>
+      <p class="mining-result">Нода 2 нашла решение → отправляет блок соседям на проверку</p>
     </div>
+    <p class="note">Моделирование на данных блока №5 · в среднем 65 536 попыток</p>
   </section>
 
   <section class="slide" data-title="Проверка блока">
@@ -168,21 +250,35 @@
   <section class="slide" data-title="Конкурирующие ветки">
     <h2><span class="badge">10</span>Сеть разделилась. У кого меч?</h2>
     <div class="diagram fork">
-      <svg viewBox="0 0 800 220" class="scheme" role="img" aria-label="От Genesis расходятся две ветки. В первой меч получает Bob, во второй — Charlie. Вторую ветку продлевает выдача новичку.">
-        <path class="link link--chain" d="M150 110H180V52H215"/>
-        <path class="link link--mesh gossip-pulse" d="M150 110H180V168H215 M495 168H550"/>
+      <svg viewBox="0 0 810 260" class="scheme" role="img" aria-label="В ветке A меч получает Bob, в ветке B — Charlie. После восстановления связи обе ноды выбирают более длинную ветку B. Блок 1A остаётся боковым.">
         <rect x="5" y="77" width="145" height="66" rx="16" class="box"/><text x="77" y="116" class="box-label">Genesis</text>
-        <rect x="215" y="12" width="280" height="80" rx="16" class="box box--ghost"/>
-        <text x="355" y="45" class="box-label">№1A · Alice → Bob</text><text x="355" y="70" class="lbl">Меч и 10 монет</text>
-        <rect x="215" y="128" width="280" height="80" rx="16" class="box box--accent"/>
-        <text x="355" y="161" class="box-label">№1B · Alice → Charlie</text><text x="355" y="186" class="lbl">Тот же меч и 15 монет</text>
-        <rect x="550" y="128" width="245" height="80" rx="16" class="box box--accent"/>
-        <text x="672" y="161" class="box-label">№2B · Выдача</text><text x="672" y="186" class="lbl">Набор новичку</text>
+        <g class="fork-start">
+          <path class="link link--chain" d="M150 110H180V52H215"/>
+          <rect x="215" y="12" width="280" height="80" rx="16" class="box box--ghost"/>
+          <text x="355" y="45" class="box-label">№1A · Alice → Bob</text><text x="355" y="70" class="lbl">Меч и 10 монет</text>
+          <path class="link link--mesh" d="M150 110H180V168H215"/>
+          <rect x="215" y="128" width="280" height="80" rx="16" class="box box--accent"/>
+          <text x="355" y="161" class="box-label">№1B · Alice → Charlie</text><text x="355" y="186" class="lbl">Тот же меч и 15 монет</text>
+        </g>
+        <g class="fork-extension">
+          <path class="link link--mesh" d="M495 168H550"/>
+          <rect x="550" y="128" width="245" height="80" rx="16" class="box box--accent"/>
+          <text x="672" y="161" class="box-label">№2B · Выдача</text><text x="672" y="186" class="lbl">Набор новичку</text>
+        </g>
+        <path class="fork-trace fork-old" pathLength="1" d="M150 110H180V52H215V28Q215 12 231 12H479Q495 12 495 28V52"/>
+        <path class="fork-trace fork-new" pathLength="1" d="M150 110H180V168H215V192Q215 208 231 208H479Q495 208 495 192V168H550V192Q550 208 566 208H779Q795 208 795 192V168"/>
+        <g class="box-label">
+          <text x="405" y="249" class="fork-stage">Связи нет · у каждой ноды своя ветка</text>
+          <text x="405" y="249" class="fork-stage">Ветка B стала длиннее</text>
+          <text x="405" y="249" class="fork-stage">Связь восстановлена · нода проверяет ветку B</text>
+          <text x="405" y="249" class="fork-stage">Пересчёт состояния по ветке B</text>
+          <text x="405" y="249" class="fork-result">Обе ноды выбрали №2B · меч у Charlie</text>
+        </g>
       </svg>
     </div>
     <ul class="bullets">
-      <li>При фиксированной сложности выбираем более длинную допустимую ветку.</li>
-      <li>При равной высоте сравниваем хеши вершин как числа. Меньший выигрывает.</li>
+      <li>Фиксированная сложность → выигрывает более длинная допустимая ветка.</li>
+      <li>Равная высота → выигрывает меньший хеш вершины.</li>
     </ul>
   </section>
 
@@ -199,11 +295,8 @@
     <p class="note">Обе ноды выбрали блок №2B. Конфликтующий перевод Alice → Bob отклонён.</p>
   </section>
 
-  <section class="slide slide--cover" data-title="Демонстрация">
-    <p class="eyebrow">Демонстрация · 4 ноды в Docker Compose</p>
+  <section class="slide slide--cover" data-title="Спасибо за внимание">
     <h2 class="cover__title"><span class="grad">Спасибо за внимание!</span></h2>
-    <p class="cover__subtitle">Перевод через CLI → блок на карте сети</p>
-    <a class="card card--accent demo" href="http://127.0.0.1:8090" target="_blank" rel="noopener">Открыть веб-панель ↗</a>
   </section>
 
 </div>
@@ -212,8 +305,13 @@
 <header class="topbar">
   <img class="logo" src="assets/logo.jpg" alt="logo">
   <span class="topbar__title">Разработка blockchain</span>
+  <button class="screen-toggle" id="screenToggle" hidden>Скриншот</button>
   <span class="topbar__counter"><span id="curNum">1</span> / <span id="totalNum">13</span></span>
 </header>
+<dialog id="zoom" aria-label="Скриншот на весь экран">
+  <img alt="">
+  <button aria-label="Закрыть">×</button>
+</dialog>
 
 <nav class="navbar">
   <button class="nav-btn" id="prevBtn" aria-label="Предыдущий слайд">
@@ -230,6 +328,13 @@
 <!-- SVG defs -->
 <svg width="0" height="0" style="position:absolute">
   <defs>
+    <g id="coin" class="highlight">
+      <circle r="20"/><path d="M0-11 8 0 0 11-8 0Z"/>
+    </g>
+    <g id="item">
+      <path class="tint" d="M-12 5 10-17 20-19 18-9-5 13Z"/>
+      <path d="M-16 2-2 16M-9 9l-10 10m-2-2 4 4"/>
+    </g>
     <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#3b82f6"/>
       <stop offset="100%" stop-color="#a855f7"/>
